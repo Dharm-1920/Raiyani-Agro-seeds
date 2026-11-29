@@ -81,8 +81,9 @@ export function Team() {
   const details = getPage('our-team').richText;
   return <><PageHeading title="The People Behind RAS" /><PageLinks /><section className="wix-team-intro">{text.slice(1).map(block => <p key={block}>{tr(block)}</p>)}</section><div className="wix-team-gallery">{getPage('our-team').images.map((image, index) => {
     const [role, name, description] = details.slice(1 + index * 3, 4 + index * 3);
-    const [bio, phone] = description.split(/\n\s*\n/).filter(Boolean);
-    return <article key={image.local}><img src={image.local} alt={tr(name)} loading="lazy" decoding="async" /><div><span className="eyebrow">{tr(role)}</span><h2>{tr(name)}</h2><p>{tr(bio)}</p>{phone && <a href={'tel:+91' + phone}>{phone}</a>}</div></article>;
+    // Team members' personal numbers are not shown; customers use the shop's single contact number.
+    const [bio] = description.split(/\n\s*\n/).filter(Boolean);
+    return <article key={image.local}><img src={image.local} alt={tr(name)} loading="lazy" decoding="async" /><div><span className="eyebrow">{tr(role)}</span><h2>{tr(name)}</h2><p>{tr(bio)}</p></div></article>;
   })}</div><GrowTogether /></>;
 }
 export function ProductIntroduction() {

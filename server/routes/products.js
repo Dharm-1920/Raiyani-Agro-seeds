@@ -32,8 +32,8 @@ const fields = (b) => {
   return o;
 };
 // MRP is the printed maximum price, so it can never be below the selling price (an empty MRP is fine).
-const mrpError = p => Number(p.mrp) > 0 && Number(p.mrp) < Number(p.price) ? `MRP (₹${p.mrp}) cannot be lower than the selling price (₹${p.price}). Check both prices.` : null;
-router.post('/', protect, adminOnly, upload.array('images', 5), async (req, res) => {
+const mrpError = p => Number(p.mrp) > 0 && Number(p.mrp) < Number(p.price) ? `MRP (â‚¹${p.mrp}) cannot be lower than the selling price (â‚¹${p.price}). Check both prices.` : null;
+router.post('/', protect, adminOnly, upload.array('images'), async (req, res) => {
   let images;
   try {
     const draft = new Product(fields(req.body));
@@ -51,7 +51,7 @@ router.post('/translate', protect, adminOnly, require('express-rate-limit')({ wi
   try { res.json(await gujaratiFields(req.body)); }
   catch (error) { res.status(error.status || 503).json({ message: error.message }); }
 });
-router.put('/:id', protect, adminOnly, upload.array('images', 5), async (req, res) => {
+router.put('/:id', protect, adminOnly, upload.array('images'), async (req, res) => {
   let images;
   try {
   const p = await Product.findById(req.params.id);
