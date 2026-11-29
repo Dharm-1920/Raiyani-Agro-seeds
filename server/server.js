@@ -74,5 +74,9 @@ mongoose.connect(process.env.MONGO_URI).then(async () => {
   require('./services/translation-backfill').startWorker();
   await require('./services/customer-ids').assignMissingCustomerIds().catch(e => console.error('Customer IDs will be assigned on the next start.', e.message));
   await Enquiry.init();
+  // One-time: add the shop's prepared product list (server/data/catalogue.json). Never blocks start-up.
+  require('./services/catalogue-import').importOnce()
+    .then(added => { if (added) console.log(`Product list added: ${added.length} products.`); })
+    .catch(e => console.error('Product list import will retry on the next start:', e.message));
   app.listen(process.env.PORT || 5000, () => console.log('API on port ' + (process.env.PORT || 5000)));
 }).catch((e) => { console.error('Mongo connection failed', e.message); process.exit(1); });

@@ -43,4 +43,15 @@ async function importAll() {
   return added;
 }
 
-module.exports = { catalogue, missing, importAll, key };
+// Runs once per database at start-up (marked done in the Counter collection), so the product list goes live
+// without anyone pressing the button. Products the shop deletes later are never re-added by this.
+const ONCE = 'catalogue-import-2026-11';
+async function importOnce() {
+  const { Counter } = require('../models');
+  const claimed = await Counter.findOneAndUpdate({ _id: ONCE }, { $setOnInsert: { seq: 1 } }, { upsert: true, new: false });
+  if (claimed) return null; // already done before
+  try { return await importAll(); }
+  catch (error) { await Counter.deleteOne({ _id: ONCE }); throw error; } // allow a retry on the next start
+}
+
+module.exports = { catalogue, missing, importAll, importOnce, key };

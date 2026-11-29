@@ -10,6 +10,18 @@ Product.create = async data => { shop.push(data); return data; };
 ProductImage.create = async data => { stored.push(data); return data; };
 beforeEach(() => { process.env.UPLOAD_STORAGE = 'mongodb'; stored = []; shop = [{ name: 'Challenger' }, { name: 'akshay vipul' }]; });
 
+test('start-up import runs only once per database, even after products are deleted', async () => {
+  const { Counter } = require('../models');
+  const marks = new Set();
+  Counter.findOneAndUpdate = async ({ _id }) => { const before = marks.has(_id) ? { _id } : null; marks.add(_id); return before; };
+  Counter.deleteOne = async ({ _id }) => { marks.delete(_id); };
+  shop = [];
+  assert.equal((await catalogueImport.importOnce()).length, 53);
+  shop = []; // the shop removes everything later
+  assert.equal(await catalogueImport.importOnce(), null, 'never re-adds on later starts');
+  assert.equal(shop.length, 0);
+});
+
 test('the list is valid: every product has a name, Gujarati name, category and unit; photos exist', () => {
   const list = catalogueImport.catalogue();
   assert.equal(list.length, 53);
