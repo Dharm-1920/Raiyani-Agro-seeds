@@ -123,7 +123,7 @@ export function Shop() {
       {/* Simple shop: one search box and the category chips (the old dropdowns repeated the same choices). */}
       <div className="page-heading shop-heading"><h1>{tr("Shop")}</h1><p>{tr("Seeds, nutrition and crop protection. Add what you need to the cart and ask us for the price.")}</p></div>
       <div className="bar shop-search"><Icon name="search" size={18} /><input type="search" aria-label={tr("Search products")} placeholder={tr("Search products…")} value={f.search} onChange={e => set('search', e.target.value)} /></div>
-      <CategoryChips value={f.category} onChange={value => set('category', value)} />
+      <CategoryChips value={f.category} onChange={value => set('category', value)} extra={data.categories} />
       {tr(loading ? <div className="grid" aria-label={tr("Loading products")} aria-busy="true">{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <div key={n} className="skeleton" />)}</div> : error ? <p className="empty-state" role="alert">{tr(error)}</p> : data.items.length ? <div className="grid">{tr(data.items.map(p => <Card key={p._id} p={p} />))}</div> : <div className="empty-state"><Icon name="search" size={30} /><h3>{tr("No products found.")}</h3><p>{tr("Try a different word, or ask us on WhatsApp and we will help you find it.")}</p>{(f.search || f.category) && <button type="button" className="btn" onClick={() => { setF(s => ({ ...s, search: '', category: '', page: 1 })); if (loc.search) navigate('/shop'); }}>{tr("Clear filters")}</button>}</div>)}
       {tr(data.pages > 1 && <div className="pager">
         <button disabled={f.page <= 1} onClick={() => set('page', f.page - 1)}>{tr("Prev")}</button><span>{tr("Page ")}{tr(f.page)}{tr(" of ")}{tr(data.pages)}</span>
@@ -131,10 +131,11 @@ export function Shop() {
     </>;
 }
 // Category chips with a highlight that slides to the chosen chip (and keeps it in view on phones).
-function CategoryChips({ value, onChange }) {
+// Built-in categories first, then any other category that has products (e.g. Seed Protectant, Organic).
+function CategoryChips({ value, onChange, extra = [] }) {
   const { language } = useLanguage();
   const box = useRef(null), [mark, setMark] = useState(null);
-  const chips = ['All products', ...categories.map(c => c[0])], selected = value || 'All products';
+  const chips = ['All products', ...new Set([...categories.map(c => c[0]), ...extra.filter(Boolean)])], selected = value || 'All products';
   useLayoutEffect(() => {
     const container = box.current;
     if (!container) return;
