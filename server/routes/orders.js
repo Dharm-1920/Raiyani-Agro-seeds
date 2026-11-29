@@ -12,8 +12,12 @@ async function restock(items, reservationId) {
 }
 
 // Create order: prices always come from the database, stock is decremented atomically
-router.post('/', async (req, res) => {
-  const taken = []; let saved; const reservationId = new (require('mongoose').Types.ObjectId)();
+router.post('/', (req, res) => placeOrder(req, res));
+// Shared by website checkout and by paying for an approved enquiry.
+//   quote: { prices: Map(productId -> agreed unit price), shippingFee, reservationId, onCreated(order) }
+// With a quote, the shop's agreed prices and delivery fee are used instead of the catalogue prices.
+async function placeOrder(req, res, quote = null) {
+  const taken = []; let saved; const reservationId = quote?.reservationId || new (require('mongoose').Types.ObjectId)();
   try {
   if (req.body.accountId && String(req.body.accountId) !== String(req.user._id)) return res.status(403).json({ message: 'Your account changed. Please reload checkout.' });
   const { items, paymentMethod } = req.body;
@@ -37,14 +41,16 @@ router.post('/', async (req, res) => {
   const lines = [];
   for (const it of items) {
     const qty = Math.floor(Number(it.qty));
+    const agreed = quote ? quote.prices.get(String(it.productId)) : undefined;
+    if (quote && !(agreed > 0)) { await restock(taken, reservationId); return res.status(409).json({ message: 'This item has no agreed price. Contact the shop.' }); }
     const p = qty > 0 && await Product.findOneAndUpdate(
-      { _id: it.productId, isActive: true, isDeleted: { $ne: true }, price: { $gt: 0 }, stock: { $gte: qty } }, { $inc: { stock: -qty } }, { new: true }).catch(() => null);
+      { _id: it.productId, isActive: true, isDeleted: { $ne: true }, ...(quote ? {} : { price: { $gt: 0 } }), stock: { $gte: qty } }, { $inc: { stock: -qty } }, { new: true }).catch(() => null);
     if (!p) { await restock(taken, reservationId); return res.status(409).json({ message: 'An item is out of stock or unavailable' }); }
     taken.push({ product: p._id, qty });
-    lines.push({ product: p._id, name: p.name, nameGu: p.nameGu, price: p.price, qty });
+    lines.push({ product: p._id, name: p.name, nameGu: p.nameGu, price: quote ? agreed : p.price, qty });
   }
   const itemsTotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
-  const shippingFee = itemsTotal >= 500 ? 0 : 40;
+  const shippingFee = quote ? Math.max(0, Number(quote.shippingFee) || 0) : itemsTotal >= 500 ? 0 : 40;
   const order = await Order.create({
     _id: reservationId, user: req.user._id, items: lines, shipping, itemsTotal, shippingFee,
     totalAmount: itemsTotal + shippingFee, paymentMethod,
@@ -56,6 +62,7 @@ router.post('/', async (req, res) => {
     invoicePhone: invoicePhone || undefined,
   });
   saved = order;
+  if (quote?.onCreated) await quote.onCreated(order);
   const response = paymentMethod === 'upi' ? await checkoutData(order) : { order };
   await notices.safely(() => notices.processOrderNotifications(order));
   res.status(201).json(response);
@@ -64,7 +71,8 @@ router.post('/', async (req, res) => {
     try { if (saved) await cancelOrder(saved._id, req.user); else if (taken.length) await restock(taken, reservationId); } catch { return res.status(503).json({ message: 'Order could not finish. Please contact the shop before retrying.' }); }
     res.status(e.status || 500).json({ message: e.status ? e.message : 'Order could not be created. Please try again.' });
   }
-});
+}
+router.placeOrder = placeOrder;
 router.get('/:id/qr', async (req, res) => {
   try {
     const order=await Order.findOne({_id:req.params.id,user:req.user._id,paymentMethod:'upi'});

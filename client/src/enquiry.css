@@ -16,4 +16,22 @@
 .my-enquiry-top small{margin-left:auto}
 .my-enquiry ul{margin:10px 0 6px;padding-left:18px;font-size:14px;line-height:1.7}
 .my-enquiry p{margin:4px 0;font-size:13px}
+.my-enquiry.is-approved{border-color:#9ec08c;box-shadow:0 0 0 3px #cfe3c340}
+.my-enquiry ul.has-prices{list-style:none;padding:0}
+.my-enquiry ul.has-prices li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed #e3e7da}
+.my-enquiry-total{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;flex-wrap:wrap}
+.my-enquiry-total small{margin-right:auto;color:#7b836e}
+.my-enquiry-total b{font-size:18px;color:#1e4d33}
+.pay-enquiry-open{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+.pay-enquiry{display:grid;gap:10px;margin-top:8px;padding:14px;border:1px solid #d8e3cf;border-radius:12px;background:#f6f9f1}
+.pay-enquiry label{display:grid;gap:4px;font-size:13px;margin:0}
+.pay-enquiry :is(input,textarea){margin:0;width:100%}
+.pay-enquiry-methods{border:0;padding:0;margin:4px 0 0;display:grid;gap:8px}
+.pay-enquiry-methods legend{font-size:13px;font-weight:600;margin-bottom:6px}
+.pay-enquiry-methods label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dfe5d6;border-radius:10px;background:#fff;cursor:pointer}
+.pay-enquiry-methods label.is-on{border-color:#5f8a52;box-shadow:0 0 0 2px #5f8a5233}
+.pay-enquiry-methods input{width:auto;margin:0}
+.pay-enquiry-methods span{display:grid}
+.pay-enquiry-methods small{color:#7b836e;font-size:12px}
+.pay-enquiry-actions{display:flex;gap:8px;flex-wrap:wrap}
 .cart-summary .enquiry-send:hover{background:#18653a;border-color:#18653a}

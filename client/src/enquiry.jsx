@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errMsg } from './api';
 import { useAuth } from './context';
-import { productText, tr } from './language.jsx';
+import { productText, tr, useLanguage } from './language.jsx';
 import { SHOP } from './config';
 import Icon from './icons';
 import { QuantityControl, animateCartAdd } from './purchase.jsx';
@@ -81,22 +81,60 @@ export function EnquiryAdd({ product, compact = false }) {
 const NAME_KEY = 'ras-enquiry-contact';
 const savedContact = () => { try { return JSON.parse(localStorage.getItem(NAME_KEY) || '{}'); } catch { return {}; } };
 
-const STATUS_LABEL = { pending: 'Waiting for approval', approved: 'Approved', rejected: 'Not approved' };
-const STATUS_TONE = { pending: 'placed', approved: 'delivered', rejected: 'cancelled' };
-/** Customer's own enquiries with their status (shown on the My orders page). */
-export function MyEnquiries() {
+const STATUS_LABEL = { pending: 'Waiting for approval', approved: 'Approved – ready to pay', rejected: 'Not approved', ordered: 'Ordered' };
+const STATUS_TONE = { pending: 'placed', approved: 'confirmed', rejected: 'cancelled', ordered: 'delivered' };
+const rupees = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+/** Delivery details + UPI / cash on delivery for an approved enquiry. Creates a normal order at the agreed price. */
+function PayEnquiry({ enquiry, onOrdered, onCancel }) {
   const { user } = useAuth();
-  const [list, setList] = useState(null), [error, setError] = useState('');
-  useEffect(() => { api.get('/enquiries/mine').then(r => setList(r.data)).catch(e => setError(errMsg(e))); }, []);
+  const { language } = useLanguage();
+  const [shipping, setShipping] = useState({ name: user?.name || enquiry.name || '', phone: user?.phone || enquiry.phone || '', address: user?.address || enquiry.place || '' });
+  const [options, setOptions] = useState(null), [method, setMethod] = useState('cod'), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  useEffect(() => { api.get('/payments/options').then(r => { setOptions(r.data); if (r.data.upi) setMethod('upi'); }).catch(() => setOptions({ upi: false })); }, []);
+  const change = key => event => setShipping(current => ({ ...current, [key]: event.target.value }));
+  const submit = async event => {
+    event.preventDefault();
+    setBusy(true); setError('');
+    try {
+      const { data } = await api.post(`/enquiries/${enquiry._id}/order`, { accountId: user?.id, shipping: { name: shipping.name.trim(), phone: shipping.phone.trim(), address: shipping.address.trim() }, paymentMethod: method, invoiceLanguage: language === 'gu' ? 'gu' : 'en' });
+      onOrdered(data.order, method);
+    } catch (e) { setError(errMsg(e)); setBusy(false); }
+  };
+  return <form className="pay-enquiry" onSubmit={submit}>
+    <strong>{tr('Delivery details')}</strong>
+    <label>{tr('Name')}<input required maxLength={120} autoComplete="name" value={shipping.name} onChange={change('name')} /></label>
+    <label>{tr('Phone')}<input required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" value={shipping.phone} onChange={change('phone')} /></label>
+    <label>{tr('Address')}<textarea required rows={2} maxLength={500} autoComplete="street-address" value={shipping.address} onChange={change('address')} /></label>
+    <fieldset className="pay-enquiry-methods"><legend>{tr('Payment')}</legend>
+      {options?.upi && <label className={method === 'upi' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="upi" checked={method === 'upi'} onChange={() => setMethod('upi')} /><span><b>{tr('UPI QR')}</b><small>{tr('Pay now with any UPI app')}</small></span></label>}
+      <label className={method === 'cod' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="cod" checked={method === 'cod'} onChange={() => setMethod('cod')} /><span><b>{tr('Cash on delivery')}</b><small>{tr('Pay when you receive it')}</small></span></label>
+    </fieldset>
+    {error && <p className="err" role="alert">{tr(error)}</p>}
+    <div className="pay-enquiry-actions"><button type="submit" className="btn" disabled={busy || !options}>{tr(busy ? 'Placing order…' : method === 'upi' ? 'Pay' : 'Place order')} {rupees(enquiry.total)}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>{tr('Cancel')}</button></div>
+  </form>;
+}
+
+/** Customer's own enquiries with their status (shown on the My orders page). Approved ones can be paid here. */
+export function MyEnquiries({ onOrdered }) {
+  const { user } = useAuth();
+  const [list, setList] = useState(null), [error, setError] = useState(''), [paying, setPaying] = useState('');
+  const load = () => api.get('/enquiries/mine').then(r => setList(r.data)).catch(e => setError(errMsg(e)));
+  useEffect(() => { load(); }, []);
   if (error) return <p className="err" role="alert">{tr(error)}</p>;
   if (!list?.length) return null;
   return <section className="my-enquiries" aria-labelledby="my-enquiries-title">
     <div className="my-enquiries-head"><h2 id="my-enquiries-title">{tr('My enquiries')}</h2>{user?.customerCode && <span className="tag">{tr('Customer ID')}: {user.customerCode}</span>}</div>
-    {list.map(e => <article className="my-enquiry" key={e._id}>
+    {list.map(e => <article className={'my-enquiry is-' + e.status} key={e._id}>
       <div className="my-enquiry-top"><b>{e.code}</b><span className={'tag ' + STATUS_TONE[e.status]}>{tr(STATUS_LABEL[e.status])}</span><small className="muted">{new Date(e.createdAt).toLocaleDateString('en-IN')}</small></div>
-      <ul>{e.items.map((item, k) => <li key={k}>{productText(item)} × {item.qty}</li>)}</ul>
+      <ul className={e.total > 0 ? 'has-prices' : ''}>{e.items.map((item, k) => <li key={k}><span>{productText(item)} × {item.qty}</span>{item.price > 0 && <span className="muted">{rupees(item.price)} {tr('each')} · <b>{rupees(item.price * item.qty)}</b></span>}</li>)}</ul>
+      {e.total > 0 && <p className="my-enquiry-total">{e.deliveryFee > 0 && <small>{tr('Delivery')}: {rupees(e.deliveryFee)}</small>}<span>{tr('Total')}</span><b>{rupees(e.total)}</b></p>}
       {e.note && <p className="muted">{tr('Shop note')}: {e.note}</p>}
       {e.status === 'pending' && <a className="text-link" href={whatsappHref(enquiryMessage(e))} target="_blank" rel="noreferrer">{tr('Send again on WhatsApp')} ↗</a>}
+      {e.status === 'approved' && (paying === e._id
+        ? <PayEnquiry enquiry={e} onCancel={() => setPaying('')} onOrdered={(order, method) => { setPaying(''); load(); onOrdered?.(order, method); }} />
+        : <button type="button" className="btn pay-enquiry-open" onClick={() => setPaying(e._id)}><Icon name="cash" size={18} />{tr('Pay now')} · {rupees(e.total)}</button>)}
+      {e.status === 'ordered' && e.order && <p className="muted">{tr('Order')} #{String(e.order).slice(-8).toUpperCase()} — {tr('see it in your orders below.')}</p>}
     </article>)}
   </section>;
 }

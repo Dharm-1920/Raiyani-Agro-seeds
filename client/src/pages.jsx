@@ -417,7 +417,7 @@ export function MyOrders() {
   const placedUpi = Boolean(loc.state?.qrOrder);
   return <div className="box wide fx-orders">
     <div className="orders-heading"><div><span className="eyebrow">{tr('YOUR PURCHASES')}</span><h1>{tr('My orders')}</h1></div><button className="secondary" disabled={Boolean(busy)} onClick={() => { setError(''); load(); }}><Icon name="refresh" size={16} />{tr('Refresh orders')}</button></div>
-    <MyEnquiries />
+    <MyEnquiries onOrdered={(order, method) => { setError(''); setMessage(method === 'upi' ? 'Order placed. Scan the QR to pay.' : 'Order placed. Pay when you receive it.'); if (method === 'upi') setQrOrder(order._id); load(); }} />
     {loc.state?.placed && !loc.state?.paymentMessage && <section className="fx-success" role="status"><span className="fx-success-icon" aria-hidden="true"><Icon name="check" size={26} /></span><div><h2>{tr('Thank you! Your order was placed.')}</h2><p>{tr(placedUpi ? 'Complete your UPI payment below. The shop confirms your order after checking the payment.' : 'We will prepare your order. Pay in cash when it arrives.')}</p></div></section>}
     {qrOrder && <PaymentQR orderId={qrOrder} onClose={() => setQrOrder(null)} onSubmitted={load} />}
     {message && <p className="payment-note" role="status">{tr(message)}</p>}

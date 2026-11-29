@@ -3,7 +3,11 @@ const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { Order, Product, User } = require('../models');
+const { Order, Product, User, Enquiry } = require('../models');
+let enquiry;
+const enquiryId = '000000000000000000000030';
+Enquiry.findOneAndUpdate = async (q, u) => { if (!matches(enquiry, q)) return null; Object.assign(enquiry, u.$set || {}); return copy(enquiry); };
+Enquiry.updateOne = async (q, u) => { if (matches(enquiry, q)) { Object.assign(enquiry, u.$set || {}); for (const k of Object.keys(u.$unset || {})) delete enquiry[k]; } return { acknowledged: true }; };
 require('../services/notifications').processOrderNotifications = async () => {};
 const customer = { _id: '000000000000000000000001', role: 'user' };
 const other = { _id: '000000000000000000000002', role: 'user' };
@@ -37,7 +41,7 @@ const { cancelOrder } = require('../services/cancellation');
 const { checkoutData } = require('../services/payments');
 before(async()=>{
   Object.assign(process.env,{JWT_SECRET:'test-session-secret',SHOP_UPI_ID:'shop@bank',SHOP_UPI_NAME:'Raiyani Agro Seeds'});
-  const app=express();app.use(express.json());app.use((req,res,next)=>{req.cookies={};next()});app.use('/api/orders',require('../routes/orders'));app.use('/api/admin',require('../routes/admin'));
+  const app=express();app.use(express.json());app.use((req,res,next)=>{req.cookies={};next()});app.use('/api/orders',require('../routes/orders'));app.use('/api/admin',require('../routes/admin'));app.use('/api/enquiries',require('../routes/enquiries'));
   server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));base='http://127.0.0.1:'+server.address().port;
 });
 after(()=>server.close());
@@ -45,6 +49,30 @@ beforeEach(()=>{
   failRestock=false;
   product={_id:productId,name:'Groundnut',price:200,stock:8,isActive:true,isDeleted:false,cancellationRestocks:[]};
   order={_id:orderId,user:customer._id,items:[{product:productId,qty:2}],orderStatus:'confirmed',paymentMethod:'cod',paymentStatus:'pending',totalAmount:400,stockRestored:false};
+  enquiry={_id:enquiryId,user:customer._id,number:7,status:'approved',deliveryFee:30,items:[{product:productId,name:'Groundnut',qty:2,price:150}]};
+});
+const shipping={name:'Customer',phone:'9876543210',address:'Gondal'};
+test('paying for an approved enquiry creates a UPI order at the agreed prices, once',async()=>{
+  product.price=0; // the catalogue has no price; the shop's quote is what counts
+  let r=await req('/api/enquiries/'+enquiryId+'/order',customer,{shipping,paymentMethod:'upi'},'POST');
+  assert.equal(r.status,201);
+  const data=await r.json();
+  assert.equal(order.items[0].price,150);assert.equal(order.shippingFee,30);assert.equal(order.totalAmount,330);
+  assert.equal(data.upi.amount,330);assert.equal(product.stock,6);
+  assert.equal(enquiry.status,'ordered');assert.equal(String(enquiry.order),orderId);
+  r=await req('/api/enquiries/'+enquiryId+'/order',customer,{shipping,paymentMethod:'cod'},'POST');
+  assert.equal(r.status,409,'an enquiry can only be ordered once');assert.equal(product.stock,6);
+});
+test('only the owner can pay for an enquiry, and only after approval',async()=>{
+  assert.equal((await req('/api/enquiries/'+enquiryId+'/order',other,{shipping,paymentMethod:'cod'},'POST')).status,409);
+  enquiry.status='pending';
+  assert.equal((await req('/api/enquiries/'+enquiryId+'/order',customer,{shipping,paymentMethod:'cod'},'POST')).status,409);
+  assert.equal(product.stock,8);
+});
+test('a failed enquiry order releases the enquiry so the customer can retry',async()=>{
+  product.stock=1;
+  const r=await req('/api/enquiries/'+enquiryId+'/order',customer,{shipping,paymentMethod:'cod'},'POST');
+  assert.equal(r.status,409);assert.equal(enquiry.status,'approved');assert.equal(enquiry.order,undefined);assert.equal(product.stock,1);
 });
 function req(path,actor=customer,body={},method='PUT') {return fetch(base+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt.sign({id:actor._id},process.env.JWT_SECRET)},...(method==='GET'?{}:{body:JSON.stringify(body)})});}
 test('customer cancellation restores stock once across repeated/concurrent requests',async()=>{

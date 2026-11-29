@@ -61,13 +61,29 @@ test('admin search understands customer IDs and enquiry numbers', async () => {
   assert.ok(lastFilter.$or.every(c => !('customerId' in c)));
 });
 
-test('an enquiry is approved or rejected once and the customer is notified', async () => {
-  await enquiries.createEnquiry({ _id: '000000000000000000000001', customerId: 1001, name: 'A' }, { items: [{ productId: pump._id, qty: 1 }] });
+Enquiry.findOne = async q => (saved && saved.status === q.status ? { ...saved, items: saved.items.map(i => ({ ...i })) } : null);
+
+test('approving needs an agreed price for every product; the total includes delivery and the customer is notified', async () => {
+  await enquiries.createEnquiry({ _id: '000000000000000000000001', customerId: 1001, name: 'A' }, { items: [{ productId: pump._id, qty: 2 }] });
   const admin = { _id: '000000000000000000000003' };
   await assert.rejects(enquiries.decide(saved._id, admin, { status: 'maybe' }), e => e.status === 400);
-  const approved = await enquiries.decide(saved._id, admin, { status: 'approved', note: 'Come on Monday' });
+  await assert.rejects(enquiries.decide(saved._id, admin, { status: 'approved' }), e => e.status === 400 && /AGRICULTURAL PUMP/.test(e.message));
+  await assert.rejects(enquiries.decide(saved._id, admin, { status: 'approved', prices: { [pump._id]: 0 } }), e => e.status === 400);
+  await assert.rejects(enquiries.decide(saved._id, admin, { status: 'approved', prices: { [pump._id]: 1500 }, deliveryFee: -5 }), e => e.status === 400);
+  assert.equal(saved.status, 'pending');
+  const approved = await enquiries.decide(saved._id, admin, { status: 'approved', prices: { [pump._id]: '1499.999' }, deliveryFee: 50, note: 'Pickup Monday' });
   assert.equal(approved.status, 'approved');
+  assert.equal(approved.items[0].price, 1500);
+  assert.equal(approved.total, 3050);
   assert.equal(sent.length, 1);
   assert.match(sent[0][2].title, /ENQ-1 approved/);
+  assert.match(sent[0][2].message, /₹3050/);
   await assert.rejects(enquiries.decide(saved._id, admin, { status: 'rejected' }), e => e.status === 409);
+});
+
+test('rejecting needs no prices', async () => {
+  await enquiries.createEnquiry({ _id: '000000000000000000000001', customerId: 1001, name: 'A' }, { items: [{ productId: pump._id, qty: 1 }] });
+  const rejected = await enquiries.decide(saved._id, { _id: '000000000000000000000003' }, { status: 'rejected', note: 'Out of season' });
+  assert.equal(rejected.status, 'rejected');
+  assert.match(sent[0][2].title, /not approved/);
 });

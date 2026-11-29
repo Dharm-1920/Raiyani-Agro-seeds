@@ -52,7 +52,7 @@ async function createEnquiry(user, body = {}) {
 
 async function listForAdmin({ status, q } = {}) {
   const filter = {};
-  if (['pending', 'approved', 'rejected'].includes(status)) filter.status = status;
+  if (['pending', 'approved', 'rejected', 'ordered'].includes(status)) filter.status = status;
   const term = text(q, 80);
   if (term) {
     const id = /^\s*ras/i.test(term) ? parseCustomerCode(term) : null;
@@ -68,11 +68,27 @@ async function listForAdmin({ status, q } = {}) {
   return (await Enquiry.find(filter).sort({ createdAt: -1 }).limit(200).lean()).map(view);
 }
 
+const money = value => Math.round(Number(value) * 100) / 100;
 async function decide(id, admin, body = {}) {
   if (!isValidObjectId(id)) fail(400, 'Invalid enquiry.');
   const status = body.status;
   if (!['approved', 'rejected'].includes(status)) fail(400, 'Choose approve or reject.');
-  const enquiry = await Enquiry.findOneAndUpdate({ _id: id, status: 'pending' }, { $set: { status, note: text(body.note, 500), decidedAt: new Date(), decidedBy: admin._id } }, { new: true });
+  const set = { status, note: text(body.note, 500), decidedAt: new Date(), decidedBy: admin._id };
+  if (status === 'approved') {
+    // Approving sets the agreed price of every product, so the customer can pay that amount.
+    const current = await Enquiry.findOne({ _id: id, status: 'pending' });
+    if (!current) fail(409, 'This enquiry was already answered. Refresh the list.');
+    const prices = body.prices && typeof body.prices === 'object' ? body.prices : {};
+    const items = current.items.map(item => {
+      const price = money(prices[String(item.product)]);
+      if (!Number.isFinite(price) || price <= 0 || price > 10000000) fail(400, `Enter a price above ₹0 for ${item.name}.`);
+      return { ...(item.toObject?.() || item), price };
+    });
+    const deliveryFee = body.deliveryFee === undefined || body.deliveryFee === '' ? 0 : money(body.deliveryFee);
+    if (!Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 100000) fail(400, 'Enter a delivery charge between ₹0 and ₹1,00,000.');
+    Object.assign(set, { items, deliveryFee, total: money(items.reduce((sum, i) => sum + i.price * i.qty, 0) + deliveryFee) });
+  }
+  const enquiry = await Enquiry.findOneAndUpdate({ _id: id, status: 'pending' }, { $set: set }, { new: true });
   if (!enquiry) fail(409, 'This enquiry was already answered. Refresh the list.');
   const code = enquiryCode(enquiry.number);
   const approved = status === 'approved';
@@ -80,8 +96,8 @@ async function decide(id, admin, body = {}) {
     type: 'enquiry', link: '/orders',
     title: approved ? `Enquiry ${code} approved` : `Enquiry ${code} not approved`,
     titleGu: approved ? `પૂછપરછ ${code} મંજૂર` : `પૂછપરછ ${code} મંજૂર નથી`,
-    message: (approved ? 'The shop has approved your enquiry. We will contact you with prices.' : 'The shop could not accept this enquiry.') + (enquiry.note ? ' ' + enquiry.note : ''),
-    messageGu: (approved ? 'દુકાને તમારી પૂછપરછ મંજૂર કરી છે. અમે ભાવ સાથે તમારો સંપર્ક કરીશું.' : 'દુકાન આ પૂછપરછ સ્વીકારી શકી નથી.') + (enquiry.note ? ' ' + enquiry.note : ''),
+    message: (approved ? `The shop has approved your enquiry. Total ₹${enquiry.total}. Open My orders to pay.` : 'The shop could not accept this enquiry.') + (enquiry.note ? ' ' + enquiry.note : ''),
+    messageGu: (approved ? `દુકાને તમારી પૂછપરછ મંજૂર કરી છે. કુલ ₹${enquiry.total}. ચુકવણી માટે મારા ઓર્ડર ખોલો.` : 'દુકાન આ પૂછપરછ સ્વીકારી શકી નથી.') + (enquiry.note ? ' ' + enquiry.note : ''),
   }));
   return view(enquiry);
 }

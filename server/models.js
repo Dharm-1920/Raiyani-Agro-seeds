@@ -75,8 +75,12 @@ const Enquiry = mongoose.model('Enquiry', new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   customerId: { type: Number, index: true },
   name: String, phone: String, email: String, place: String,
-  items: [{ product: { type: Schema.Types.ObjectId, ref: 'Product' }, name: String, nameGu: String, category: String, image: String, qty: { type: Number, min: 1, max: 10000 } }],
-  status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },
+  // price = the unit price the shop agreed when approving.
+  items: [{ product: { type: Schema.Types.ObjectId, ref: 'Product' }, name: String, nameGu: String, category: String, image: String, qty: { type: Number, min: 1, max: 10000 }, price: { type: Number, min: 0 } }],
+  // ordered = the customer accepted the quote and it became the linked order (paid by UPI or cash on delivery).
+  status: { type: String, enum: ['pending', 'approved', 'rejected', 'ordered'], default: 'pending', index: true },
+  deliveryFee: { type: Number, min: 0, default: 0 }, total: Number,
+  order: { type: Schema.Types.ObjectId, ref: 'Order' },
   note: String, decidedAt: Date, decidedBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true }));
 // Walk-in bills are separate from website orders and never create a customer login.
