@@ -76,6 +76,11 @@ button:hover,.btn:hover{background:var(--gd)}
 .category-fertilizers{background:#f0ebdd}
 .category-pesticides{background:#e8eddf}
 .category-tools{background:#ece9e0}
+.category-micronutrient-fertilizers{background:#f0ebdd}
+.category-fungicides{background:#e8eddf}
+.category-herbicides{background:#e6ebdc}
+.category .category-art{display:flex;align-items:center;justify-content:center;padding-top:34px;box-sizing:border-box;background:#e4e8d8}
+.category .category-art .product-art{position:static;width:150px;height:160px;max-height:none;transform:none;opacity:1}
 .grid{gap:22px}
 .card{border:1px solid #e4e5da;background:#fffef9;padding:13px 13px 18px;border-radius:12px;box-shadow:none;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 13px 30px #29422c09}

@@ -3,7 +3,7 @@ import { tr } from './language.jsx';
 import Icon from './icons.jsx';
 import './category-picker.css';
 
-const icons = { Seeds: 'leaf', Fertilizers: 'sun', Pesticides: 'shield', Tools: 'tool' };
+const icons = { Seeds: 'leaf', Fertilizers: 'sun', 'Micronutrient Fertilizers': 'spark', Pesticides: 'shield', Fungicides: 'shield', Herbicides: 'shield', Tools: 'tool' };
 
 export default function CategoryPicker({ value, options, onChange, disabled = false }) {
   const id = useId(), root = useRef(null), trigger = useRef(null), search = useRef(null), custom = useRef(null);

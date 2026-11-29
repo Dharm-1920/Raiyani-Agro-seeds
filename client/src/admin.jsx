@@ -22,13 +22,9 @@ const STATUSES = ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 const empty = {
   name: '',
   category: 'Seeds',
-  price: '',
-  mrp: '',
   unit: 'pack',
   stock: '',
-  description: '',
   nameGu: '',
-  descriptionGu: '',
   categoryGu: '',
   unitGu: ''
 };
@@ -177,17 +173,6 @@ function Products() {
     if (!Number.isInteger(delta) || !delta) return setError('Enter a whole number, for example 10 or -3.');
     adjust(p, delta);
   };
-  const translate = async () => {
-    setError('');
-    setNotice('');
-    setBusy(true);
-    try {
-      const { data } = await api.post('/products/translate', form);
-      setForm(current => ({ ...current, ...data }));
-      setNotice('Gujarati translations are ready. Review them before saving.');
-    } catch (error) { setError(errMsg(error)); }
-    finally { setBusy(false); }
-  };
   const reset = () => {
     setForm(empty);
     setEditId(null);
@@ -255,12 +240,7 @@ function Products() {
       setBusy(false);
     }
   };
-  const input = (key, label, type = 'text', required = true) => <label>{tr(label)}<input type={type} required={required} min={type === 'number' ? 0 : undefined} step={key === 'stock' ? 1 : type === 'number' ? '0.01' : undefined} value={form[key]} onChange={e => setForm({
-      ...form,
-      [key]: e.target.value,
-      ...(['name', 'description', 'category', 'unit'].includes(key) ? { [key + 'Gu']: '' } : {})
-    })} /></label>;
-  const categoryOptions = [...new Set(['Seeds', 'Fertilizers', 'Pesticides', 'Tools', ...(resource.data.categories || []), ...resource.data.items.map(p => p.category)].filter(Boolean))];
+  const categoryOptions = [...new Set(['Seeds', 'Fertilizers', 'Micronutrient Fertilizers', 'Pesticides', 'Fungicides', 'Herbicides', 'Tools', ...(resource.data.categories || []), ...resource.data.items.map(p => p.category)].filter(Boolean))];
   const changeCategory = value => setForm(current => ({ ...current, category: value, categoryGu: '' }));
   const categoryField = <CategoryPicker key={editId || 'new'} value={form.category} options={categoryOptions} onChange={changeCategory} disabled={busy} />;
   const views = {
@@ -271,10 +251,7 @@ function Products() {
   };
   const list = resource.data.items.filter(views[show]).filter(p => `${p.name} ${p.nameGu || ""} ${p.category} ${p.categoryGu || ""}`.toLowerCase().includes(search.toLowerCase()));
   const viewChips = [['all', 'All products'], ['low', 'Low stock'], ['out', 'Out of stock'], ['hidden', 'Hidden']].map(([key, label]) => [key, label, resource.data.items.filter(views[key]).length]);
-  return <><form ref={formRef} className="admin-panel product-editor" onSubmit={save}><div className="admin-section-title"><h3>{tr(editId ? 'Edit product' : 'Add a product')}</h3><span className="mini-badge">{tr("Inventory")}</span></div><fieldset disabled={busy}><ProductFields form={form} setForm={setForm} categoryField={categoryField} /><label>{tr("Description")}<textarea rows="3" value={form.description} onChange={e => setForm({
-            ...form,
-            description: e.target.value, descriptionGu: ""
-          })} /></label><details className="product-translations"><summary>{tr("Review Gujarati (optional)")}</summary><p>{tr("Gujarati is generated automatically on save. Only fill these fields if you want to override the translation.")}</p><div className="formgrid">{input('nameGu','Gujarati product name','text',false)}{input('categoryGu','Gujarati category','text',false)}{input('unitGu','Gujarati unit / pack size','text',false)}</div><label>{tr("Gujarati description")}<textarea lang="gu" rows="3" value={form.descriptionGu} onChange={e=>setForm({...form,descriptionGu:e.target.value})}/></label><button type="button" className="secondary" disabled={busy || !form.name.trim()} onClick={translate}>{tr(busy?'Please wait…':'Generate Gujarati')}</button></details><label className="upload-area"><Icon name="bag" />{tr(" Product photos ")}<small>{tr("Up to 5 photos \xB7 JPG, PNG, WebP \xB7 2MB each")}</small><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => setFiles(Array.from(e.target.files))} /></label>{tr(editId && <p className="muted">{tr("Upload new photos to replace existing photos, or leave this blank to keep them.")}</p>)}<div className="editor-actions"><button>{tr(busy ? 'Saving…' : editId ? 'Save changes' : 'Add product')}</button>{tr(editId && <button type="button" className="secondary" onClick={reset}>{tr("Cancel edit")}</button>)}</div></fieldset></form>{tr(error && <p className="err" role="alert">{tr(error)}</p>)}{tr(notice && <p className="ok" role="status">{tr(notice)}</p>)}<section className="admin-panel"><div className="admin-section-title"><h3>{tr("Product catalogue ")}<span className="mini-badge">{tr(resource.data.items.length)}</span></h3><input aria-label={tr("Search inventory")} placeholder={tr("Search inventory…")} value={search} onChange={e => setSearch(e.target.value)} /></div><div className="admin-chips" role="group" aria-label={tr("Filter products")}>{viewChips.map(([key, label, n]) => <button type="button" key={key} aria-pressed={show === key} className={key !== 'all' && key !== 'hidden' && n > 0 ? 'needs-work' : ''} onClick={() => setShow(key)}>{tr(label)}<span>{n}</span></button>)}</div><State resource={resource}>{tr(list.length ? <AdminTable label="Product catalogue" mobileCards numericColumns={[1,2]} minWidth={720}><thead><tr><th>{tr("Product")}</th><th>{tr("Price")}</th><th>{tr("Stock")}</th><th>{tr("Visibility")}</th><th>{tr("Actions")}</th></tr></thead><tbody>{tr(list.map(p => <tr key={p._id}><td><b>{productText(p)}</b><small>{productText(p, "category")} · {productText(p, "unit")}</small></td><td>{tr(rs(p.price))}</td><td><span className="stock-stepper"><button type="button" aria-label={tr("Remove one from stock")} disabled={busy || stockBusy === p._id || p.stock <= 0} onClick={() => adjust(p, -1)}>−</button><b className={p.stock <= 5 ? 'low-stock' : ''} aria-live="polite">{p.stock}</b><button type="button" aria-label={tr("Add one to stock")} disabled={busy || stockBusy === p._id} onClick={() => adjust(p, 1)}>+</button></span><button type="button" className="link stock-add" disabled={busy || stockBusy === p._id} onClick={() => addStock(p)}>{tr("Add stock…")}</button></td><td><span className={'tag ' + (p.isActive ? 'delivered' : 'cancelled')}>{tr(p.isActive ? 'Live' : 'Hidden')}</span></td><td><button className="link" disabled={busy} onClick={() => edit(p)}>{tr("Edit")}</button><button className="link" disabled={busy} onClick={() => toggle(p)}>{tr(p.isActive ? 'Hide' : 'Show')}</button><button className="link danger" disabled={busy} onClick={() => remove(p)}>{tr("Remove")}</button></td></tr>))}</tbody></AdminTable> : <Empty>{show === 'all' ? 'No products match your search. Add your first product above.' : 'No products in this list.'}</Empty>)}</State><p className="muted">{tr("Showing up to 100 products. Hide keeps a product in your inventory for later. Remove takes it out of the catalogue and shop while preserving existing orders.")}</p></section></>;
+  return <><form ref={formRef} className="admin-panel product-editor" onSubmit={save}><div className="admin-section-title"><h3>{tr(editId ? 'Edit product' : 'Add a product')}</h3><span className="mini-badge">{tr("Inventory")}</span></div><fieldset disabled={busy}><ProductFields form={form} setForm={setForm} categoryField={categoryField} /><label className="upload-area"><Icon name="bag" />{tr(" Product photos ")}<small>{tr("Up to 5 photos \xB7 JPG, PNG, WebP \xB7 2MB each")}</small><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => setFiles(Array.from(e.target.files))} /></label>{tr(editId && <p className="muted">{tr("Upload new photos to replace existing photos, or leave this blank to keep them.")}</p>)}<div className="editor-actions"><button>{tr(busy ? 'Saving…' : editId ? 'Save changes' : 'Add product')}</button>{tr(editId && <button type="button" className="secondary" onClick={reset}>{tr("Cancel edit")}</button>)}</div></fieldset></form>{tr(error && <p className="err" role="alert">{tr(error)}</p>)}{tr(notice && <p className="ok" role="status">{tr(notice)}</p>)}<section className="admin-panel"><div className="admin-section-title"><h3>{tr("Product catalogue ")}<span className="mini-badge">{tr(resource.data.items.length)}</span></h3><input aria-label={tr("Search inventory")} placeholder={tr("Search inventory…")} value={search} onChange={e => setSearch(e.target.value)} /></div><div className="admin-chips" role="group" aria-label={tr("Filter products")}>{viewChips.map(([key, label, n]) => <button type="button" key={key} aria-pressed={show === key} className={key !== 'all' && key !== 'hidden' && n > 0 ? 'needs-work' : ''} onClick={() => setShow(key)}>{tr(label)}<span>{n}</span></button>)}</div><State resource={resource}>{tr(list.length ? <AdminTable label="Product catalogue" mobileCards numericColumns={[1]} minWidth={620}><thead><tr><th>{tr("Product")}</th><th>{tr("Stock")}</th><th>{tr("Visibility")}</th><th>{tr("Actions")}</th></tr></thead><tbody>{tr(list.map(p => <tr key={p._id}><td><b>{productText(p)}</b><small>{productText(p, "category")}</small></td><td><span className="stock-stepper"><button type="button" aria-label={tr("Remove one from stock")} disabled={busy || stockBusy === p._id || p.stock <= 0} onClick={() => adjust(p, -1)}>−</button><b className={p.stock <= 5 ? 'low-stock' : ''} aria-live="polite">{p.stock}</b><button type="button" aria-label={tr("Add one to stock")} disabled={busy || stockBusy === p._id} onClick={() => adjust(p, 1)}>+</button></span><button type="button" className="link stock-add" disabled={busy || stockBusy === p._id} onClick={() => addStock(p)}>{tr("Add stock…")}</button></td><td><span className={'tag ' + (p.isActive ? 'delivered' : 'cancelled')}>{tr(p.isActive ? 'Live' : 'Hidden')}</span></td><td><button className="link" disabled={busy} onClick={() => edit(p)}>{tr("Edit")}</button><button className="link" disabled={busy} onClick={() => toggle(p)}>{tr(p.isActive ? 'Hide' : 'Show')}</button><button className="link danger" disabled={busy} onClick={() => remove(p)}>{tr("Remove")}</button></td></tr>))}</tbody></AdminTable> : <Empty>{show === 'all' ? 'No products match your search. Add your first product above.' : 'No products in this list.'}</Empty>)}</State><p className="muted">{tr("Showing up to 100 products. Hide keeps a product in your inventory for later. Remove takes it out of the catalogue and shop while preserving existing orders.")}</p></section></>;
 }
 const ORDER_NEEDS = ['payment', 'pack', 'refund'];
 function Orders() {

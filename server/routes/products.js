@@ -57,6 +57,8 @@ router.put('/:id', protect, adminOnly, upload.array('images', 5), async (req, re
   const p = await Product.findById(req.params.id);
   if (!p || p.isDeleted) return res.status(404).json({ message: 'Product not found' });
   const changes = fields(req.body);
+  // The admin form no longer has an MRP field, so drop an old MRP that a new, higher price has overtaken.
+  if (changes.mrp === undefined && changes.price !== undefined && p.mrp > 0 && p.mrp < changes.price) p.mrp = undefined;
   const priceCheck = mrpError({ price: changes.price ?? p.price, mrp: changes.mrp ?? p.mrp });
   if (priceCheck) return res.status(400).json({ message: priceCheck });
   const gujarati = await gujaratiFields(req.body, p);

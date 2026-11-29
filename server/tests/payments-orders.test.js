@@ -19,6 +19,7 @@ function matches(doc, q) {
       if ('$exists' in v) return (doc[k] !== undefined) === v.$exists;
       if ('$ne' in v) return Array.isArray(doc[k]) ? !doc[k].includes(String(v.$ne)) : doc[k] !== v.$ne;
       if ('$gte' in v) return doc[k] >= v.$gte;
+      if ('$gt' in v) return doc[k] > v.$gt;
     }
     return v === null ? doc[k] == null : String(doc[k]) === String(v);
   });

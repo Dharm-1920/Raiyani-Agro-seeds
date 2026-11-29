@@ -27,7 +27,8 @@ const Product = mongoose.model('Product', new Schema({
   categoryGu: { type: String, default: '' },
   unitGu: { type: String, default: '' },
   category: { type: String, required: true },
-  price: { type: Number, required: true, min: 0 },
+  // The online shop is enquiry-only, so products can be saved without a price (0 = ask for price).
+  price: { type: Number, default: 0, min: 0 },
   mrp: { type: Number, min: 0 },
   unit: { type: String, default: 'pack' },
   stock: { type: Number, default: 0, min: 0 },

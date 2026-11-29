@@ -40,7 +40,7 @@ export default function CounterProductPicker({ items, onChange, inventoryVersion
       if (index >= 0) return current.map((item, i) => i === index ? { ...item, qty: String(quantity(Number(item.qty || 0) + increment)) } : item);
       const lines = current.filter(item => !isBlank(item));
       if (lines.length >= 100) return current;
-      return [...lines, { productId: product._id, name: product.name, nameGu: product.nameGu || '', unit: product.unit || '', qty: String(increment), price: String(product.price) }];
+      return [...lines, { productId: product._id, name: product.name, nameGu: product.nameGu || '', unit: product.unit || '', qty: String(increment), price: product.price > 0 ? String(product.price) : '' }];
     });
   };
   const addManual = () => {
@@ -61,7 +61,7 @@ export default function CounterProductPicker({ items, onChange, inventoryVersion
             const chosen = selectedQuantity(product._id), remaining = quantity(product.stock - chosen);
             return <button type="button" className={'counter-product-card' + (chosen ? ' is-added' : '')} key={product._id} disabled={remaining <= 0 || count >= 100 && !chosen} onClick={() => add(product)} aria-label={tr('Add product') + ': ' + productText(product)}>
               <div className="counter-product-image">{product.images?.[0] ? <img src={product.images[0]} alt="" loading="lazy" /> : <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51V29M32 37C14 38 12 24 13 17c14 0 23 7 19 20Zm0-8C31 13 43 9 53 10c0 14-8 21-21 19Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}{chosen > 0 && <span className="counter-added-badge">{chosen} {tr('in bill')}</span>}</div>
-              <span className="counter-product-name">{productText(product)}</span><span className="counter-product-unit">{productText(product, 'unit')}</span><span className="counter-product-price">{money(product.price)}<span className="counter-add-icon" aria-hidden="true">+</span></span><small className={remaining < 1 ? 'counter-stock-empty' : ''}>{remaining <= 0 ? tr(product.stock <= 0 ? 'Out of stock' : 'All stock added') : tr('Available') + ': ' + remaining}</small>
+              <span className="counter-product-name">{productText(product)}</span><span className="counter-product-unit">{productText(product, 'unit')}</span><span className="counter-product-price">{product.price > 0 ? money(product.price) : tr('Enter rate')}<span className="counter-add-icon" aria-hidden="true">+</span></span><small className={remaining < 1 ? 'counter-stock-empty' : ''}>{remaining <= 0 ? tr(product.stock <= 0 ? 'Out of stock' : 'All stock added') : tr('Available') + ': ' + remaining}</small>
             </button>;
           })}</div>
           {!catalogue.items.length && <p className="counter-catalogue-state">{tr('No products found. Add products in Products or use a manual item.')}</p>}

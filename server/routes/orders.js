@@ -38,7 +38,7 @@ router.post('/', async (req, res) => {
   for (const it of items) {
     const qty = Math.floor(Number(it.qty));
     const p = qty > 0 && await Product.findOneAndUpdate(
-      { _id: it.productId, isActive: true, isDeleted: { $ne: true }, stock: { $gte: qty } }, { $inc: { stock: -qty } }, { new: true }).catch(() => null);
+      { _id: it.productId, isActive: true, isDeleted: { $ne: true }, price: { $gt: 0 }, stock: { $gte: qty } }, { $inc: { stock: -qty } }, { new: true }).catch(() => null);
     if (!p) { await restock(taken, reservationId); return res.status(409).json({ message: 'An item is out of stock or unavailable' }); }
     taken.push({ product: p._id, qty });
     lines.push({ product: p._id, name: p.name, nameGu: p.nameGu, price: p.price, qty });

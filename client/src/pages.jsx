@@ -15,7 +15,7 @@ import { NotifyButton } from './notifications.jsx';
 
 import InvoiceButton, { InvoicePreferences } from './invoice.jsx';
 import { PaymentQR, paymentError, refundText } from './payment.jsx';
-import { ProductPurchase, QuantityControl } from './purchase.jsx';
+import { QuantityControl } from './purchase.jsx';
 export const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 export function Img({
   p
@@ -28,13 +28,20 @@ function Card({
   p
 }) {
   return <div className="card">
-      <Link to={`/product/${p._id}`}><div className="product-image"><Img p={p} />{tr(p.mrp > p.price && <span className="discount">{tr(Math.round((1 - p.price / p.mrp) * 100))}{tr("% off")}</span>)}{p.stock > 0 && <span className={'fx-stock' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</span>}</div><h3>{productText(p)}</h3></Link>
-      <p className="muted"><span className="category-label">{productText(p, "category")}</span> · {productText(p, "unit")}</p>
-      <p><b>{tr(rs(p.price))}</b> {tr(p.mrp > p.price && <s className="muted">{tr(rs(p.mrp))}</s>)}</p>
-      {p.stock > 0 ? <ProductPurchase key={p._id} product={p} compact /> : <NotifyButton product={p} />}
+      <Link to={`/product/${p._id}`}><div className="product-image"><Img p={p} />{p.stock > 0 && <span className={'fx-stock' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</span>}</div><h3>{productText(p)}</h3></Link>
+      <p className="muted"><span className="category-label">{productText(p, "category")}</span>{unitText(p) && <> · {unitText(p)}</>}</p>
+      {p.stock > 0 ? <AskPrice p={p} /> : <NotifyButton product={p} />}
     </div>;
 }
-const categories = [['Seeds', 'leaf', 'Start with the right seed', '01'], ['Fertilizers', 'sun', 'Nourish every root', '02'], ['Pesticides', 'shield', 'Protect what you grow', '03'], ['Tools', 'tool', 'Make every day easier', '04']];
+// The shop is enquiry-only: prices are not shown online, customers ask for the price on WhatsApp.
+const askText = p => `${tr("Hello")} ${SHOP.name}, ${tr("please tell me the price of")}: ${productText(p)}${unitText(p) ? ` (${unitText(p)})` : ''} - ${window.location.origin}/product/${p._id}`;
+function AskPrice({ p, label = "Ask price on WhatsApp" }) {
+  return <a className="whatsapp-ask" href={`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(askText(p))}`} target="_blank" rel="noreferrer"><WhatsAppMark />{tr(label)}</a>;
+}
+const categories = [['Seeds', 'leaf', 'Start with the right seed', '01'], ['Fertilizers', 'sun', 'Nourish every root', '02'], ['Micronutrient Fertilizers', 'spark', 'Zinc, boron, iron and more', '03'], ['Pesticides', 'shield', 'Protect what you grow', '04'], ['Fungicides', 'shield', 'Stop fungal disease early', '05'], ['Herbicides', 'shield', 'Keep weeds under control', '06'], ['Tools', 'tool', 'Make every day easier', '07']];
+// New products no longer ask for a unit and default to "pack", so only show units that say something more.
+const unitText = p => p.unit && p.unit !== 'pack' ? productText(p, 'unit') : '';
+const categoryPhotos ={ Seeds: 'products-2.webp', Fertilizers: 'products-4.webp', Pesticides: 'products-1.webp', Tools: 'products-3.webp' };
 export function Home() {
   const [items, setItems] = useState([]),
     [state, setState] = useState('loading');
@@ -54,8 +61,8 @@ export function Home() {
   }, []);
   return <>
     <section className="hero"><div className="hero-copy"><span className="eyebrow"><span className="dot" />{tr("ROOTED IN GONDAL")}</span><h1>{tr("Good things")}<br />{tr("start with")}<br /><em>{tr("good seeds.")}</em></h1><p>{tr(SHOP.tagline)}{tr(". Explore essentials that help you grow, season after season.")}</p><div className="hero-actions"><Link className="btn" to="/shop">{tr("Shop farm essentials")}<Icon name="arrow" size={18} /></Link><Link className="text-link" to="/our-story">{tr("Our story")}<Icon name="arrow" size={16} /></Link></div><div className="hero-trust"><span><Icon name="check" size={14} />{tr("Quality Agro Products")}</span><span><Icon name="check" size={14} />{tr("Guidance for growers")}</span></div></div><div className="hero-visual"><img className="hero-photo" src="/assets/farm-sunrise.webp" alt={tr("Green farm landscape")} loading="eager" /><span className="hero-seal"><Icon name="leaf" size={25} /><span>{tr("GROW SOMETHING REAL")}</span></span><div className="harvest-note"><span><Icon name="leaf" size={25} /></span><div><small>{tr("FOR THE NEXT GENERATION OF GROWERS")}</small><b>{tr("A better harvest begins here.")}</b></div></div><span className="hero-photo-caption">{tr("Rooted in ")}{tr(SHOP.city)}</span></div></section>
-    <div className="benefits">{tr([['leaf', 'Farm essentials', 'Seeds, nutrition & protection'], ['truck', 'Delivered to your door', 'Free delivery from ₹500'], ['pin', 'Shop local', 'Visit us in Gondal']].map(([icon, title, text]) => <div key={title}><Icon name={icon} size={27} /><span><b>{tr(title)}</b><small>{tr(text)}</small></span></div>))}</div>
-    <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("EVERYTHING FOR YOUR FARM")}</span><h2>{tr("A little of everything.")}<br />{tr("For everything you grow.")}</h2></div><Link className="text-link" to="/shop">{tr("Browse all ")}<Icon name="arrow" size={18} /></Link></div><div className="categories">{tr(categories.map(([name, icon, text, number]) => <Link key={name} to={'/shop?category=' + name} className={'category category-' + name.toLowerCase()}><div className="category-top"><span>{tr("SHOP BY CATEGORY")}</span><span>{tr(number)}</span></div><img className="category-photo" src={"/assets/wix/" + ({Seeds:"products-2.webp",Fertilizers:"products-4.webp",Pesticides:"products-1.webp",Tools:"products-3.webp"})[name]} alt={tr(name)} loading="lazy" /><h3>{tr(name)}</h3><p>{tr(text)}</p><span className="category-arrow"><Icon name="arrow" size={19} /></span></Link>))}</div></section>
+    <div className="benefits">{tr([['leaf', 'Farm essentials', 'Seeds, nutrition & protection'], ['phone', 'Ask for today’s price', 'Quick reply on WhatsApp'], ['pin', 'Shop local', 'Visit us in Gondal']].map(([icon, title, text]) => <div key={title}><Icon name={icon} size={27} /><span><b>{tr(title)}</b><small>{tr(text)}</small></span></div>))}</div>
+    <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("EVERYTHING FOR YOUR FARM")}</span><h2>{tr("A little of everything.")}<br />{tr("For everything you grow.")}</h2></div><Link className="text-link" to="/shop">{tr("Browse all ")}<Icon name="arrow" size={18} /></Link></div><div className="categories">{tr(categories.map(([name, icon, text, number]) => <Link key={name} to={'/shop?category=' + name} className={'category category-' + name.toLowerCase().replace(/\s+/g, '-')}><div className="category-top"><span>{tr("SHOP BY CATEGORY")}</span><span>{tr(number)}</span></div>{categoryPhotos[name] ? <img className="category-photo" src={"/assets/wix/" + categoryPhotos[name]} alt={tr(name)} loading="lazy" /> : <div className="category-photo category-art"><ProductArt category={name} /></div>}<h3>{tr(name)}</h3><p>{tr(text)}</p><span className="category-arrow"><Icon name="arrow" size={19} /></span></Link>))}</div></section>
     <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("EXPLORE OUR RANGE")}</span><h2>{tr("Ready for your next season")}</h2></div><Link className="text-link" to="/shop">{tr("Shop all products ")}<Icon name="arrow" size={18} /></Link></div>{tr(state === 'loading' ? <div className="grid" aria-label={tr("Loading products")}>{tr([1, 2, 3, 4].map(n => <div key={n} className="skeleton" />))}</div> : state === 'error' ? <div className="empty-state"><Icon name="leaf" size={32} /><h3>{tr("We couldn\u2019t load the products")}</h3><p>{tr("Please try the shop again shortly, or contact us for help.")}</p><Link className="btn" to="/shop">{tr("Open shop")}</Link></div> : items.length ? <div className="grid">{tr(items.map(p => <Card key={p._id} p={p} />))}</div> : <div className="empty-state"><h3>{tr("Our shelves are getting ready")}</h3><p>{tr("Contact us for current product availability.")}</p><Link to="/contact">{tr("Get in touch \u2197")}</Link></div>)}</section>
     <WixIntroduction />
     <WhyChooseUs />
@@ -121,7 +128,7 @@ export function Shop() {
           <option value="">{tr("All categories")}</option>{tr([...new Set([...categories.map(c => c[0]), ...data.categories])].map(c => <option key={c} value={c}>{tr(c)}</option>))}
         </select>
         <select aria-label={tr("Sort products")} value={f.sort} onChange={e => set('sort', e.target.value)}>
-          <option value="new">{tr("Newest")}</option><option value="price_asc">{tr("Price: low to high")}</option><option value="price_desc">{tr("Price: high to low")}</option>
+          <option value="new">{tr("Newest")}</option>
         </select>
       </div>
       {tr(loading ? <div className="grid" aria-label={tr("Loading products")} aria-busy="true">{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <div key={n} className="skeleton" />)}</div> : error ? <p className="empty-state" role="alert">{tr(error)}</p> : data.items.length ? <div className="grid">{tr(data.items.map(p => <Card key={p._id} p={p} />))}</div> : <div className="empty-state"><Icon name="search" size={30} /><h3>{tr("No products found.")}</h3><p>{tr("Try a different word, or ask us on WhatsApp and we will help you find it.")}</p>{(f.search || f.category) && <button type="button" className="btn" onClick={() => { setF(s => ({ ...s, search: '', category: '', page: 1 })); if (loc.search) navigate('/shop'); }}>{tr("Clear filters")}</button>}</div>)}
@@ -175,11 +182,10 @@ export function Product() {
   }, [p, language]);
   if (msg) return <p className="center">{tr(msg)}</p>;
   if (!p) return <div className="detail" aria-busy="true" aria-label={tr("Loading\u2026")}><div className="skeleton product-skeleton" /><div className="skeleton product-skeleton short" /></div>;
-  const askText = `${tr("Hello")} ${SHOP.name}, ${tr("I want to know more about")}: ${productText(p)} (${productText(p, "unit")}) - ${window.location.href}`;
   return <><div className="breadcrumbs"><Link to="/shop">{tr("Shop")}</Link><span>/</span><span>{productText(p, "category")}</span><span>/</span><span>{productText(p)}</span></div><div className="detail"><Img p={p} />
-      <div><h1>{productText(p)}</h1><p className="muted">{productText(p, "category")} · {productText(p, "unit")}</p>
-        <p className="big">{tr(rs(p.price))} {tr(p.mrp > p.price && <s className="muted">{tr(rs(p.mrp))}</s>)}</p><p>{productText(p, "description")}</p>
-        {p.stock > 0 ? <><p className={'stock-status' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</p><ProductPurchase key={p._id} product={p} /></> : <NotifyButton product={p} />}<div className="product-perks"><span><Icon name="truck" size={18} />{tr(" Free delivery from \u20B9500")}</span><span><Icon name="pin" size={18} />{tr(" Your local Gondal shop")}</span></div><a className="whatsapp-ask" href={`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(askText)}`} target="_blank" rel="noreferrer"><WhatsAppMark />{tr("Ask about this product on WhatsApp")}</a></div></div><RelatedProducts product={p} /></>;
+      <div><h1>{productText(p)}</h1><p className="muted">{productText(p, "category")}{unitText(p) && <> · {unitText(p)}</>}</p>
+<p>{productText(p, "description")}</p>
+        {p.stock > 0 ? <p className={'stock-status' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</p> : <NotifyButton product={p} />}<div className="product-perks"><span><Icon name="pin" size={18} />{tr(" Your local Gondal shop")}</span></div><AskPrice p={p} /></div></div><RelatedProducts product={p} /></>;
 }
 function WhatsAppMark() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>;

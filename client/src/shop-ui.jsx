@@ -2,20 +2,19 @@
 // and copy-to-clipboard. Styles live in shop-ui.css.
 import { useEffect, useId, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useAuth, useCart } from './context';
+import { useAuth } from './context';
 import { tr, useLanguage } from './language.jsx';
 import Icon from './icons';
 
 /** Bottom navigation for phones: the five places shoppers use most, always one tap away. */
 export function MobileDock() {
   const { user } = useAuth();
-  const { count } = useCart();
   const location = useLocation();
   useLanguage();
   const items = [
     { to: '/home', icon: 'home', label: 'Home', end: true },
     { to: '/shop', icon: 'grid', label: 'Shop' },
-    { to: '/cart', icon: 'bag', label: 'Cart', badge: count },
+    { to: '/contact', icon: 'phone', label: 'Contact' },
     { to: '/orders', icon: 'receipt', label: 'Orders' },
     user ? { to: '/account', icon: 'user', label: 'Account' } : { to: '/login', icon: 'user', label: 'Sign in', state: { from: location.pathname + location.search } },
   ];
