@@ -33,10 +33,14 @@ export function setTheme(next) {
 }
 export const useTheme = () => useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); }, () => choice, () => choice);
 
+/** One small button: each tap moves Light → Dark → System (the icon shows the current choice). */
 export function ThemeSelector() {
   const current = useTheme();
   useLanguage();
-  return <div className="theme-selector" role="group" aria-label={tr('Theme')}>
-    {CHOICES.map(([value, icon, label]) => <button key={value} type="button" className="theme-option" aria-pressed={current === value} title={tr(label)} aria-label={tr(label)} onClick={() => setTheme(value)}><Icon name={icon} size={15} /></button>)}
+  const index = Math.max(0, CHOICES.findIndex(([value]) => value === current));
+  const [, icon, label] = CHOICES[index];
+  const [next, , nextLabel] = CHOICES[(index + 1) % CHOICES.length];
+  return <div className="theme-selector is-single">
+    <button type="button" className="theme-option" aria-pressed="true" title={`${tr('Theme')}: ${tr(label)} → ${tr(nextLabel)}`} aria-label={`${tr('Theme')}: ${tr(label)}. ${tr('Tap to change')}`} onClick={() => setTheme(next)}><Icon name={icon} size={15} /></button>
   </div>;
 }

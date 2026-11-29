@@ -1,5 +1,5 @@
 import AddressBook from './address-book.jsx';
-import { WhyChooseUs, ShopDetails, FAQs, WixIntroduction, ProductIntroduction } from './business.jsx';
+import { ShopDetails, FAQs } from './business.jsx';
 import { tr, productText, useLanguage } from "./language.jsx";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation, useParams } from 'react-router-dom';
@@ -50,7 +50,7 @@ export function Home() {
     [state, setState] = useState('loading');
   useEffect(() => {
     let alive = true;
-    api.get('/products?limit=4').then(r => {
+    api.get('/products?limit=8').then(r => {
       if (alive) {
         setItems(r.data.items);
         setState('ready');
@@ -67,9 +67,7 @@ export function Home() {
     <div className="benefits">{tr([['leaf', 'Farm essentials', 'Seeds, nutrition & protection'], ['phone', 'Ask for today’s price', 'Quick reply on WhatsApp'], ['pin', 'Shop local', 'Visit us in Gondal']].map(([icon, title, text]) => <div key={title}><Icon name={icon} size={27} /><span><b>{tr(title)}</b><small>{tr(text)}</small></span></div>))}</div>
     <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("EVERYTHING FOR YOUR FARM")}</span><h2>{tr("A little of everything.")}<br />{tr("For everything you grow.")}</h2></div><Link className="text-link" to="/shop">{tr("Browse all ")}<Icon name="arrow" size={18} /></Link></div><div className="categories">{tr(categories.map(([name, icon, text, number]) => <Link key={name} to={'/shop?category=' + name} className={'category category-' + name.toLowerCase().replace(/\s+/g, '-')}><div className="category-top"><span>{tr("SHOP BY CATEGORY")}</span><span>{tr(number)}</span></div>{categoryPhotos[name] ? <img className="category-photo" src={"/assets/wix/" + categoryPhotos[name]} alt={tr(name)} loading="lazy" /> : <div className="category-photo category-art"><ProductArt category={name} /></div>}<h3>{tr(name)}</h3><p>{tr(text)}</p><span className="category-arrow"><Icon name="arrow" size={19} /></span></Link>))}</div></section>
     <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("EXPLORE OUR RANGE")}</span><h2>{tr("Ready for your next season")}</h2></div><Link className="text-link" to="/shop">{tr("Shop all products ")}<Icon name="arrow" size={18} /></Link></div>{tr(state === 'loading' ? <div className="grid" aria-label={tr("Loading products")}>{tr([1, 2, 3, 4].map(n => <div key={n} className="skeleton" />))}</div> : state === 'error' ? <div className="empty-state"><Icon name="leaf" size={32} /><h3>{tr("We couldn\u2019t load the products")}</h3><p>{tr("Please try the shop again shortly, or contact us for help.")}</p><Link className="btn" to="/shop">{tr("Open shop")}</Link></div> : items.length ? <div className="grid">{tr(items.map(p => <Card key={p._id} p={p} />))}</div> : <div className="empty-state"><h3>{tr("Our shelves are getting ready")}</h3><p>{tr("Contact us for current product availability.")}</p><Link to="/contact">{tr("Get in touch \u2197")}</Link></div>)}</section>
-    <WixIntroduction />
-    <WhyChooseUs />
-    <section className="about-banner"><span className="eyebrow">{tr("A LOCAL SHOP. A SHARED PURPOSE.")}</span><h2>{tr("Behind every harvest,")}<br />{tr("there\u2019s a little care.")}</h2><p>{tr("At ")}{tr(SHOP.name)}{tr(", we bring seeds and farm inputs together in one place. Shop online or visit us in Gondal to find what you need for your next season.")}</p><Link className="btn light" to="/about">{tr("Meet your farming partner ")}<Icon name="arrow" size={18} /></Link><Icon size={200} className="about-leaf" /></section>
+    {/* The shop story (welcome, why choose us, about) lives on the About pages, keeping Home short. */}
     <section className="section"><div className="section-head"><div><span className="eyebrow">{tr("COME SAY HELLO")}</span><h2>{tr("Your local agro shop")}</h2></div></div><div className="visit"><div><Icon name="pin" size={30} /><h3>{tr(SHOP.name)}</h3><ShopDetails /><a className="btn" href={SHOP.mapsUrl} target="_blank" rel="noreferrer">{tr("Get directions ")}<Icon name="arrow" size={18} /></a></div><iframe title={tr("Shop location")} loading="lazy" src={`https://maps.google.com/maps?q=${SHOP.lat},${SHOP.lng}&z=16&output=embed`} /></div></section>
   </>;
 }
@@ -102,7 +100,7 @@ export function Shop() {
     const t = setTimeout(() => api.get('/products', {
       params: {
         ...f,
-        limit: 12
+        limit: 24
       }
     }).then(r => {
       if (active) setData(r.data);
@@ -122,18 +120,10 @@ export function Shop() {
     page: k === 'page' ? v : 1
   }));
   return <>
-      <div className="page-heading"><span className="eyebrow">{tr("THE RAIYANI SHOP")}</span><h1>{tr("Grow something good.")}</h1><p>{tr("Seeds, soil nutrition and the tools for a better season.")}</p></div>
-      <ProductIntroduction />
+      {/* Simple shop: one search box and the category chips (the old dropdowns repeated the same choices). */}
+      <div className="page-heading shop-heading"><h1>{tr("Shop")}</h1><p>{tr("Seeds, nutrition and crop protection. Add what you need to the cart and ask us for the price.")}</p></div>
+      <div className="bar shop-search"><Icon name="search" size={18} /><input type="search" aria-label={tr("Search products")} placeholder={tr("Search products…")} value={f.search} onChange={e => set('search', e.target.value)} /></div>
       <CategoryChips value={f.category} onChange={value => set('category', value)} />
-      <div className="bar">
-        <input aria-label={tr("Search products")} placeholder={tr("Search products…")} value={f.search} onChange={e => set('search', e.target.value)} />
-        <select aria-label={tr("Product category")} value={f.category} onChange={e => set('category', e.target.value)}>
-          <option value="">{tr("All categories")}</option>{tr([...new Set([...categories.map(c => c[0]), ...data.categories])].map(c => <option key={c} value={c}>{tr(c)}</option>))}
-        </select>
-        <select aria-label={tr("Sort products")} value={f.sort} onChange={e => set('sort', e.target.value)}>
-          <option value="new">{tr("Newest")}</option>
-        </select>
-      </div>
       {tr(loading ? <div className="grid" aria-label={tr("Loading products")} aria-busy="true">{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <div key={n} className="skeleton" />)}</div> : error ? <p className="empty-state" role="alert">{tr(error)}</p> : data.items.length ? <div className="grid">{tr(data.items.map(p => <Card key={p._id} p={p} />))}</div> : <div className="empty-state"><Icon name="search" size={30} /><h3>{tr("No products found.")}</h3><p>{tr("Try a different word, or ask us on WhatsApp and we will help you find it.")}</p>{(f.search || f.category) && <button type="button" className="btn" onClick={() => { setF(s => ({ ...s, search: '', category: '', page: 1 })); if (loc.search) navigate('/shop'); }}>{tr("Clear filters")}</button>}</div>)}
       {tr(data.pages > 1 && <div className="pager">
         <button disabled={f.page <= 1} onClick={() => set('page', f.page - 1)}>{tr("Prev")}</button><span>{tr("Page ")}{tr(f.page)}{tr(" of ")}{tr(data.pages)}</span>

@@ -197,8 +197,8 @@ test('admin menu badges count all unread purchases and messages, independent of 
   await service.send(admin, 'other', { type: 'restock' });
   const data = await (await request('/notifications', admin)).json();
   assert.equal(data.items.length, 30); assert.equal(data.unread, 36);
-  assert.deepEqual(data.menuCounts, { Orders: 35, Messages: 3 });
-  assert.deepEqual((await (await request('/notifications', a)).json()).menuCounts, { Orders: 0, Messages: 0 });
+  assert.deepEqual(data.menuCounts, { Orders: 35, Enquiries: 0, Messages: 3 });
+  assert.deepEqual((await (await request('/notifications', a)).json()).menuCounts, { Orders: 0, Enquiries: 0, Messages: 0 });
 });
 test('viewing loaded orders clears only their purchase badges for the current admin', async () => {
   const newer = '000000000000000000000031';

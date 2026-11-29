@@ -123,3 +123,11 @@ html[data-fx][lang="gu"] .ras-wordmark>strong{font-family:'Noto Sans Gujarati',s
   html[data-fx] .benefits svg{width:38px;height:38px}
   html[data-fx] :is(.category,.card){border-radius:18px}
 }
+
+/* Simplified shop: one search box (with icon) above the category chips, and a short heading. */
+html[data-fx] .bar.shop-search{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;margin:0 0 14px;border-radius:999px;color:var(--m)}
+html[data-fx] .bar.shop-search input{flex:1;margin:0;border:0;background:transparent;box-shadow:none;min-height:44px;font-size:15px}
+html[data-fx] .bar.shop-search input:focus{box-shadow:none}
+html[data-fx] .page-heading.shop-heading{padding:26px 30px;margin-bottom:16px}
+html[data-fx] .page-heading.shop-heading h1{font-size:clamp(32px,4vw,44px);margin:0 0 6px}
+html[data-fx] .page-heading.shop-heading p{margin:0}

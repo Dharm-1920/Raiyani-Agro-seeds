@@ -66,8 +66,9 @@ export function EnquiryAdd({ product, compact = false }) {
   const inCart = list.find(i => i.id === product._id)?.qty || 0;
   const remaining = Math.max(0, stock - inCart);
   const quantity = Math.max(1, Math.min(qty, remaining || 1));
+  // Product cards show just "Add to cart" (one at a time); the product page and the cart have the quantity control.
   return <div className={`product-purchase${compact ? ' compact' : ''}`}>
-    <QuantityControl value={quantity} max={Math.max(1, remaining)} disabled={!remaining} onChange={setQty} name={productText(product)} />
+    {!compact && <QuantityControl value={quantity} max={Math.max(1, remaining)} disabled={!remaining} onChange={setQty} name={productText(product)} />}
     <div className="purchase-buttons">
       <button type="button" className={`purchase-add${added ? ' is-added' : ''}`} disabled={!remaining} onClick={event => {
         enquiryCart.add(product, quantity);

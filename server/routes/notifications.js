@@ -23,8 +23,8 @@ router.get('/', handle(async (req, res) => {
     req.user.role === 'admin' ? Message.countDocuments({ isRead: false }) : 0,
     req.user.role === 'admin' ? Enquiry.countDocuments({ status: 'pending' }) : 0,
   ]);
-  // The Orders badge counts new orders plus enquiries still waiting for approve / reject.
-  res.set('Cache-Control', 'private, no-store').json({ items, unread, subscriptions, whatsappRestockAvailable: meta.configured('restock'), menuCounts: { Orders: orders + enquiries, Messages: messages }, pages: Math.ceil(total / 30), page });
+  // Admin menu badges: new orders, enquiries still waiting for approve / reject, unread messages.
+  res.set('Cache-Control', 'private, no-store').json({ items, unread, subscriptions, whatsappRestockAvailable: meta.configured('restock'), menuCounts: { Orders: orders, Enquiries: enquiries, Messages: messages }, pages: Math.ceil(total / 30), page });
 }));
 router.put('/read-purchases', handle(async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ message: 'Admin access required' });
