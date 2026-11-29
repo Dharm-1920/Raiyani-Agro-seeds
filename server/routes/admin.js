@@ -84,6 +84,20 @@ router.put('/orders/:id/status', async (req, res) => {
   res.json(updated);
 });
 router.get('/users', async (req, res) => res.json(await User.find().select('-password').sort({ createdAt: -1 })));
+// The shop's product list with photos (server/data/catalogue.json): how many are not in the shop yet, and add them.
+const catalogueImport = require('../services/catalogue-import');
+router.get('/catalogue-import', async (req, res) => {
+  const missing = await catalogueImport.missing();
+  res.set('Cache-Control', 'private, no-store').json({ total: catalogueImport.catalogue().length, missing: missing.length, names: missing.map(p => p.name) });
+});
+let importing = false;
+router.post('/catalogue-import', async (req, res) => {
+  if (importing) return res.status(409).json({ message: 'Products are already being added. Please wait.' });
+  importing = true;
+  try { const added = await catalogueImport.importAll(); res.json({ added: added.length, names: added }); }
+  catch (error) { console.error('Catalogue import failed:', error.message); res.status(500).json({ message: 'Some products could not be added. Press the button again to add the rest.' }); }
+  finally { importing = false; }
+});
 // Enquiry carts sent by customers from the website.
 const enquiries = require('../services/enquiries');
 router.get('/enquiries', async (req, res) => res.set('Cache-Control', 'private, no-store').json(await enquiries.listForAdmin(req.query)));

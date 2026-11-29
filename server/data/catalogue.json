@@ -1,0 +1,426 @@
+[
+  {
+    "name": "Akshay Vipul (Dhaniya)",
+    "nameGu": "અક્ષય વિપુલ (ધાણા)",
+    "category": "Seeds",
+    "unit": "5 kg",
+    "description": "Coriander (dhaniya) seed by Akshay Seed.",
+    "image": "akshay-vipul.jpg"
+  },
+  {
+    "name": "Belly-B",
+    "nameGu": "બેલી-બી",
+    "category": "Micronutrient Fertilizers",
+    "unit": "1 kg",
+    "description": "Complete nutrition for plants.",
+    "image": "belly-b.jpg"
+  },
+  {
+    "name": "Benevia",
+    "nameGu": "બેનેવિયા",
+    "category": "Pesticides",
+    "unit": "240 ml",
+    "description": "FMC insecticide powered by Cyazypyr.",
+    "image": "benevia.jpg"
+  },
+  {
+    "name": "Black Amrut",
+    "nameGu": "બ્લેક અમૃત",
+    "category": "Organic",
+    "unit": "1 L",
+    "description": "All-in-one plant booster with protein hydrolysates and amino acids. Akshar Farmtech.",
+    "image": "black-amrut.jpg"
+  },
+  {
+    "name": "Challenger",
+    "nameGu": "ચેલેન્જર",
+    "category": "Pesticides",
+    "unit": "1 L",
+    "description": "SML insecticide. Lambda-Cyhalothrin 4.9% CS.",
+    "image": "challenger.jpg"
+  },
+  {
+    "name": "Chana Special",
+    "nameGu": "ચણા સ્પેશિયલ",
+    "category": "Micronutrient Fertilizers",
+    "unit": "1 kg",
+    "description": "Penta complete plant food nutrition for gram (chana).",
+    "image": "chana-special.jpg"
+  },
+  {
+    "name": "Companion",
+    "nameGu": "કમ્પેનિયન",
+    "category": "Fungicides",
+    "unit": "pack",
+    "description": "Indofil systemic and contact fungicide. Carbendazim 12% + Mancozeb 63% WP.",
+    "image": "companion.jpg"
+  },
+  {
+    "name": "Coragen",
+    "nameGu": "કોરાજન",
+    "category": "Pesticides",
+    "unit": "60 ml",
+    "description": "FMC insecticide powered by Rynaxypyr.",
+    "image": "coragen.jpg"
+  },
+  {
+    "name": "Delegate",
+    "nameGu": "ડેલિગેટ",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "Corteva insecticide. Spinetoram 11.7% w/w SC.",
+    "image": "delegate.jpg"
+  },
+  {
+    "name": "Fertis-WG",
+    "nameGu": "ફર્ટિસ-WG",
+    "category": "Fertilizers",
+    "unit": "15 kg",
+    "description": "SML fertiliser. Sulphur 90%.",
+    "image": "fertis-wg.jpg"
+  },
+  {
+    "name": "Gujarat-3 (Chana)",
+    "nameGu": "ગુજરાત-3 (ચણા)",
+    "category": "Seeds",
+    "unit": "20 kg",
+    "description": "Gram (chana) seed variety by Bombay Super Seeds.",
+    "image": "gujarat-3.jpg"
+  },
+  {
+    "name": "Indo-US 999 (Jeeru)",
+    "nameGu": "ઇન્ડો-યુએસ 999 (જીરું)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Research cumin (jeeru) seed by Indo-US Agriseeds.",
+    "image": "indo-us-999.jpg"
+  },
+  {
+    "name": "Jumbo Gold (Onion)",
+    "nameGu": "જમ્બો ગોલ્ડ (ડુંગળી)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Sortexed research onion seed by Gopinath Seeds.",
+    "image": "jumbo-gold.jpg"
+  },
+  {
+    "name": "King Prabhat (Raido)",
+    "nameGu": "કિંગ પ્રભાત (રાયડો)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Mustard (raido) seed by King & Queen Seeds.",
+    "image": "king-prabhat.jpg"
+  },
+  {
+    "name": "Nidhi Super (Dhaniya)",
+    "nameGu": "નિધિ સુપર (ધાણા)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Coriander (dhaniya) seed by Nidhi Seeds.",
+    "image": "nidhi-super.jpg"
+  },
+  {
+    "name": "Pendilin",
+    "nameGu": "પેન્ડિલિન",
+    "category": "Herbicides",
+    "unit": "pack",
+    "description": "Meghmani herbicide. Pendimethalin 30% EC.",
+    "image": "pendilin.jpg"
+  },
+  {
+    "name": "Plethora",
+    "nameGu": "પ્લેથોરા",
+    "category": "Pesticides",
+    "unit": "500 ml",
+    "description": "Adama insecticide. Novaluron 5.25% + Indoxacarb 4.5% w/w SC.",
+    "image": "plethora.jpg"
+  },
+  {
+    "name": "Prudhar",
+    "nameGu": "પ્રુધર",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "Insecticide. Profenofos 40% + Cypermethrin 4% EC.",
+    "image": "prudhar.jpg"
+  },
+  {
+    "name": "Rogor",
+    "nameGu": "રોગર",
+    "category": "Pesticides",
+    "unit": "1 L",
+    "description": "FMC insecticide.",
+    "image": "rogor.jpg"
+  },
+  {
+    "name": "Roket",
+    "nameGu": "રોકેટ",
+    "category": "Pesticides",
+    "unit": "1 L",
+    "description": "PI Industries insecticide. Profenofos 40% + Cypermethrin 4% EC.",
+    "image": "roket.jpg"
+  },
+  {
+    "name": "San Golden",
+    "nameGu": "સન ગોલ્ડન",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "Sanwariya Agri Nutrition.",
+    "image": "san-golden.jpg"
+  },
+  {
+    "name": "Somnath (Dhana)",
+    "nameGu": "સોમનાથ (ધાણા)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Coriander (dhana) seed by Bombay Super Hybrid Seeds.",
+    "image": "somnath.jpg"
+  },
+  {
+    "name": "Suckgan",
+    "nameGu": "સકગન",
+    "category": "Pesticides",
+    "unit": "500 g",
+    "description": "Adama insecticide. Thiamethoxam 25% WG.",
+    "image": "suckgan.jpg"
+  },
+  {
+    "name": "Sulban Plus",
+    "nameGu": "સલ્બન પ્લસ",
+    "category": "Pesticides",
+    "unit": "1 L",
+    "description": "SML insecticide. Chlorpyrifos 50% EC.",
+    "image": "sulban-plus.jpg"
+  },
+  {
+    "name": "Tata Panida",
+    "nameGu": "ટાટા પનીડા",
+    "category": "Herbicides",
+    "unit": "pack",
+    "description": "Tata herbicide. Pendimethalin 30% EC.",
+    "image": "tata-panida.jpg"
+  },
+  {
+    "name": "Tracer Green",
+    "nameGu": "ટ્રેસર ગ્રીન",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "Corteva biological insecticide. Spinosad 45% w/w SC.",
+    "image": "tracer-green.jpg"
+  },
+  {
+    "name": "Akshay Vaman (Wheat)",
+    "nameGu": "અક્ષય વામન (ઘઉં)",
+    "category": "Seeds",
+    "unit": "20 kg",
+    "description": "Research wheat seed by Akshay Seed.",
+    "image": "akshay-vaman.jpg"
+  },
+  {
+    "name": "Fosmite",
+    "nameGu": "ફોસમાઇટ",
+    "category": "Pesticides",
+    "unit": "1 L",
+    "description": "PI Industries insecticide. Ethion 50% EC.",
+    "image": "fosmite.jpg"
+  },
+  {
+    "name": "Four-G (Onion)",
+    "nameGu": "ફોર-જી (ડુંગળી)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Sortexed research onion seed by Gopinath Seeds.",
+    "image": "four-g.jpg"
+  },
+  {
+    "name": "Kailash-5 (Jeeru)",
+    "nameGu": "કૈલાશ-5 (જીરું)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Research cumin (jeeru) seed by Nidhi Seeds.",
+    "image": "kailash-5.jpg"
+  },
+  {
+    "name": "Ormie",
+    "nameGu": "ઓર્મી",
+    "category": "Fertilizers",
+    "unit": "500 ml",
+    "description": "Sumitomo. Validamycin 5% + Tebuconazole 15% SC.",
+    "image": "ormie.jpg"
+  },
+  {
+    "name": "Oxofen",
+    "nameGu": "ઓક્સોફેન",
+    "category": "Herbicides",
+    "unit": "pack",
+    "description": "Oswal herbicide. Clodinafop-propargyl + Oxyfluorfen.",
+    "image": "oxofen.jpg"
+  },
+  {
+    "name": "PCT-410",
+    "nameGu": "પીસીટી-410",
+    "category": "Seed Protectant",
+    "unit": "1 L",
+    "description": "GSP seed protectant. Pyraclostrobin 3.5% + Thiram 15% + Clothianidin 22.5% FS.",
+    "image": "pct-410.jpg"
+  },
+  {
+    "name": "Priaxor",
+    "nameGu": "પ્રાયક્સોર",
+    "category": "Fungicides",
+    "unit": "pack",
+    "description": "BASF fungicide. Fluxapyroxad 167 g/L + Pyraclostrobin 333 g/L SC.",
+    "image": "priaxor.jpg"
+  },
+  {
+    "name": "Prolege",
+    "nameGu": "પ્રોલેજ",
+    "category": "Fungicides",
+    "unit": "1 L",
+    "description": "Sumitomo systemic fungicide. Tebuconazole 25.9% EC.",
+    "image": "prolege.jpg"
+  },
+  {
+    "name": "Regiment",
+    "nameGu": "રેજિમેન્ટ",
+    "category": "Pesticides",
+    "unit": "300 ml",
+    "description": "Insecticide. Chlorantraniliprole 18.5% w/w SC.",
+    "image": "regiment.jpg"
+  },
+  {
+    "name": "Rutupriya (Isabgol)",
+    "nameGu": "ઋતુપ્રિયા (ઇસબગુલ)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "Research isabgol seed by Indo-US Agriseeds.",
+    "image": "rutupriya.jpg"
+  },
+  {
+    "name": "Shinwa",
+    "nameGu": "શિનવા",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "Tractor Brand (IIL) insecticide. Fluxametamide 10% EC.",
+    "image": "shinwa.jpg"
+  },
+  {
+    "name": "Sidra",
+    "nameGu": "સિદ્રા",
+    "category": "Fertilizers",
+    "unit": "1 kg",
+    "description": "FMC.",
+    "image": "sidra.jpg"
+  },
+  {
+    "name": "Sudarshan",
+    "nameGu": "સુદર્શન",
+    "category": "Micronutrient Fertilizers",
+    "unit": "1 L",
+    "description": "Flochem. For growth, development, flowering and fruiting.",
+    "image": "sudarshan.jpg"
+  },
+  {
+    "name": "Ulala",
+    "nameGu": "ઉલાલા",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "UPL insecticide. Flonicamid 50% WG.",
+    "image": "ulala.jpg"
+  },
+  {
+    "name": "Dhania Jumper",
+    "nameGu": "ધાણા જમ્પર",
+    "category": "Micronutrient Fertilizers",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Jeera Jumper",
+    "nameGu": "જીરા જમ્પર",
+    "category": "Micronutrient Fertilizers",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Manzo",
+    "nameGu": "મેન્ઝો",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Mera 71",
+    "nameGu": "મેરા 71",
+    "category": "Herbicides",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Kitazin",
+    "nameGu": "કિટાઝિન",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Nasib",
+    "nameGu": "નસીબ",
+    "category": "Micronutrient Fertilizers",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "King Doxa",
+    "nameGu": "કિંગ ડોક્સા",
+    "category": "Pesticides",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "King Balram (Jeeru)",
+    "nameGu": "કિંગ બલરામ (જીરું)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Nidhi Jeeru-4",
+    "nameGu": "નિધિ જીરું-4",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "King Superhit (Dhaniya)",
+    "nameGu": "કિંગ સુપરહિટ (ધાણા)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Nidhi Seeds (Wheat)",
+    "nameGu": "નિધિ સીડ્સ (ઘઉં)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  },
+  {
+    "name": "Nakshtra Gold (Dhana)",
+    "nameGu": "નક્ષત્ર ગોલ્ડ (ધાણા)",
+    "category": "Seeds",
+    "unit": "pack",
+    "description": "",
+    "image": ""
+  }
+]
