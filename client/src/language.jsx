@@ -17,6 +17,7 @@ import addressGu from './address-gu.json';
 import shopUiGu from './shop-ui-gu.json';
 import dailyRegisterGu from './daily-register-gu.json';
 import { animatePage } from './motion';
+import { ThemeSelector } from './theme-mode.jsx';
 const key='raiyani-language';
 const productTranslations = new Map();
 export function registerProductTranslations(data) {
@@ -62,6 +63,7 @@ export function tr(text){
 export function LanguageSelector(){
   const {language,setLanguage}=useLanguage();
   return <div className="language-selector language-switcher" role="group" aria-label="Language / ભાષા">
+    <ThemeSelector />
     <svg className="language-globe" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg>
     <div className={'language-toggle'+(language==='gu'?' is-gu':'')}><span className="language-toggle-thumb" aria-hidden="true"/><button type="button" lang="en" aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>English</button><button type="button" lang="gu" aria-pressed={language==='gu'} onClick={()=>setLanguage('gu')}>ગુજરાતી</button></div>
   </div>;

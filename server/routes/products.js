@@ -48,7 +48,7 @@ router.post('/', protect, adminOnly, upload.array('images'), async (req, res) =>
   } catch (error) { if (images && process.env.UPLOAD_STORAGE === 'mongodb') await removeImages(images).catch(() => {}); res.status(error.status || 400).json({ message: error.message }); }
 });
 router.post('/translate', protect, adminOnly, require('express-rate-limit')({ windowMs: 60000, limit: 15 }), async (req, res) => {
-  try { res.json(await gujaratiFields(req.body)); }
+  try { res.json(await gujaratiFields(req.body, {}, { strict: true })); }
   catch (error) { res.status(error.status || 503).json({ message: error.message }); }
 });
 router.put('/:id', protect, adminOnly, upload.array('images'), async (req, res) => {

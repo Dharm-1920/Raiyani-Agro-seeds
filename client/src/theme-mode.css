@@ -1,0 +1,22 @@
+/* Light / Dark / System switch, styled like the language toggle next to it. */
+html .language-switcher .theme-selector{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #dce2d0;border-radius:30px;background:#eaeedf;flex:none}
+html .language-switcher .theme-selector>button.theme-option{display:grid;place-items:center;width:30px;height:30px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:#7d886d;cursor:pointer;transition:background-color .2s,color .2s}
+html .language-switcher .theme-selector>button.theme-option:hover{color:#244a30;background:#fffef680}
+html .language-switcher .theme-selector>button.theme-option[aria-pressed="true"]{background:#fffef6;color:#2d5335;box-shadow:0 2px 6px #30483212}
+html .language-switcher .theme-selector>button.theme-option:focus-visible{outline:2px solid #a18b50;outline-offset:2px}
+/* On the dark welcome header and sign-in card, match their light-on-dark toggle. */
+html :is(.cover-header,.auth-card) .theme-selector{border-color:#f4ecd537;background:#ffffff0d}
+html :is(.cover-header,.auth-card) .theme-selector>button.theme-option{color:#e0e2c9}
+html :is(.cover-header,.auth-card) .theme-selector>button.theme-option[aria-pressed="true"]{background:#e9d7a4;color:#29432c}
+@media(max-width:760px){html .language-switcher .theme-selector>button.theme-option{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){html .language-switcher .theme-selector>button.theme-option{transition:none}}
+/* Base dark page: form controls, scrollbars and the page itself. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="dark"] body{background:#141a15;color:#e3e8dc}
+:root[data-theme="dark"] img{filter:brightness(.92)}
+/* The announcement bar and footer are deep green in light mode; keep them deep green in dark mode too. */
+:root[data-theme="dark"] .announcement{background:#1b3a27!important;color:#e3ead9!important}
+:root[data-theme="dark"] .announcement span{color:#f0d9a6!important}
+:root[data-theme="dark"] .foot{background:#0f2218!important;color:#d6dfcc!important}
+:root[data-theme="dark"] .foot :is(a,h4,p,span,small,address,div){color:#d6dfcc!important}
+:root[data-theme="dark"] .foot h4{color:#f0d9a6!important}

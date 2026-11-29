@@ -62,5 +62,6 @@ mongoose.connect(process.env.MONGO_URI).then(async () => {
   require('./services/invoice-delivery').startWorker();
   require('./services/payment-reminders').startWorker();
   require('./services/restock-whatsapp').startWorker();
+  require('./services/translation-backfill').startWorker();
   app.listen(process.env.PORT || 5000, () => console.log('API on port ' + (process.env.PORT || 5000)));
 }).catch((e) => { console.error('Mongo connection failed', e.message); process.exit(1); });

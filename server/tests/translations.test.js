@@ -74,14 +74,18 @@ test('new products receive translations and the default pack unit before saving'
   assert.equal(saved.unitGu, 'પેક');
   assert.equal(saved.name, 'New garden seed QA');
 });
-test('failed automatic translation does not create or partially update a product', async () => {
+test('failed automatic translation still saves the product and never keeps stale Gujarati', async () => {
   unavailable = true;
-  assert.equal((await request('/products', admin, { name: 'Unavailable new product QA', category: 'Seeds', price: 10 })).status, 503);
-  assert.equal(saved, null);
-  assert.equal((await request('/products/' + productId, admin, { description: 'Unavailable changed description QA' }, 'PUT')).status, 503);
-  assert.equal(stored.description, 'Previous description');
-  assert.equal(stored.descriptionGu, 'જૂનું વર્ણન');
-  assert.equal(saved, null);
+  assert.equal((await request('/products', admin, { name: 'Unavailable new product QA', category: 'Seeds', price: 10 })).status, 201);
+  assert.equal(saved.name, 'Unavailable new product QA');
+  assert.equal(saved.nameGu, '');
+  assert.equal(saved.categoryGu, 'બીજ');
+  assert.equal((await request('/products/' + productId, admin, { description: 'Unavailable changed description QA' }, 'PUT')).status, 200);
+  assert.equal(stored.description, 'Unavailable changed description QA');
+  assert.equal(stored.descriptionGu, '');
+  assert.equal(stored.nameGu, 'જૂનાં બીજ');
+  // The translation preview still reports the failure so an admin knows it did not work.
+  assert.equal((await request('/products/translate', admin, { name: 'Another unavailable QA' })).status, 503);
 });
 test('manual Gujarati text works offline and survives stock or price changes', async () => {
   unavailable = true;

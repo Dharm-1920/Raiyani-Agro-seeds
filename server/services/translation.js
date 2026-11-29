@@ -64,7 +64,9 @@ async function translateText(value, { fetcher = global.fetch } = {}) {
   pending.set(text, task);
   return task;
 }
-async function gujaratiFields(body, current = {}, { translate = translateText } = {}) {
+// strict: true throws when the online translator fails (used by the "preview translation" endpoint).
+// Saving a product is never blocked: an untranslated field is left empty and customers see the English text.
+async function gujaratiFields(body, current = {}, { translate = translateText, strict = false } = {}) {
   const result = {};
   for (const field of FIELDS) {
     const target = field + 'Gu';
@@ -77,7 +79,12 @@ async function gujaratiFields(body, current = {}, { translate = translateText } 
     if (!normalize(source)) { result[target] = ''; continue; }
     if (normalize(manual)) { result[target] = normalize(manual); continue; }
     if (manual === undefined && source === current[field] && current[target]) { result[target] = current[target]; continue; }
-    result[target] = await translate(source);
+    try { result[target] = await translate(source); }
+    catch (error) {
+      if (strict) throw error;
+      // Keep an earlier translation if there is one; otherwise show English until it can be translated.
+      result[target] = source === current[field] ? current[target] || '' : '';
+    }
   }
   return result;
 }
