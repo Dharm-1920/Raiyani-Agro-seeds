@@ -24,7 +24,7 @@ function createInvoice(order,{lang='en'}={}){
       const safe=value=>String(value ?? '').replace(/[\u0000-\u0008\u000B-\u001F]/g,'').slice(0,4000);
       const shop=process.env.SHOP_NAME || (gu?'રૈયાણી એગ્રો સીડ્સ':'Raiyani Agro Seeds');
       const address=process.env.SHOP_ADDRESS || 'Shop No 2, New Marketing Yard, Gondal, Gujarat 360311, India';
-      const phone=process.env.SHOP_PHONE || '+91 97146 23500';
+      const phone=process.env.SHOP_PHONE || '+91 99250 21235';
       const email=process.env.SHOP_EMAIL || 'raiyaniagroseeds.support@gmail.com';
       let y;
       function header(){

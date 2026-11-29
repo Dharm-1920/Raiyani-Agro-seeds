@@ -11,7 +11,7 @@ import './business.css';
 export function ShopDetails() {
   return <address className="shop-details">
     <p><Icon name="pin" size={19} /><span>{tr(SHOP.address)}</span></p>
-    {[SHOP.phone, SHOP.alternatePhone].map(phone => <a key={phone} href={'tel:' + phone.replace(/\s/g, '')}>{phone}</a>)}
+    <a href={'tel:' + SHOP.phone.replace(/\s/g, '')}>{SHOP.phone}</a>
     <a href={'mailto:' + SHOP.email}>{SHOP.email}</a>
     <p>{tr(SHOP.hours)}</p>
   </address>;

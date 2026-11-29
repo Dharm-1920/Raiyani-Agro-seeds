@@ -4,9 +4,8 @@ export const SHOP = {
   tagline: 'Quality seeds and farm inputs for Gondal farmers',
   city: 'Gondal, Gujarat',
   address: 'Shop No 2, New Marketing Yard, Gondal, Gujarat 360311, India',
-  phone: '+91 97146 23500',
-  whatsapp: '919913348935', // WhatsApp number for customer questions: country code + number, digits only
-  alternatePhone: '+91 94269 77635',
+  phone: '+91 99250 21235',
+  whatsapp: '919925021235', // WhatsApp number for customer questions: country code + number, digits only
   email: 'raiyaniagroseeds.support@gmail.com',
   hours: 'Monday – Saturday | 8 AM – 8 PM',
   lat: 21.965497, lng: 70.7824264,
