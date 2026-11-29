@@ -27,7 +27,7 @@ const cartTarget = () => ['.fx-dock a[href="/cart"] .fx-dock-icon', '.floating-c
 // The product's picture (photo or illustration) on its card or product page.
 function productPicture(button) {
   const holder = button.closest('.card, .detail');
-  const picture = holder?.querySelector('.product-image img, .product-image .ph') || holder?.querySelector(':scope > img, :scope > .ph');
+  const picture = holder?.querySelector('.product-image img, .product-image .ph, .product-gallery-main img') || holder?.querySelector(':scope > img, :scope > .ph');
   const rect = picture?.getBoundingClientRect();
   return rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight ? picture : null;
 }

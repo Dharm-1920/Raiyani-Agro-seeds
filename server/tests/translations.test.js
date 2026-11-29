@@ -97,6 +97,14 @@ test('manual Gujarati text works offline and survives stock or price changes', a
   assert.equal(stored.price, 20);
   assert.equal(calls.length, 0);
 });
+test('editing keeps chosen photos in order and drops removed ones; unknown URLs are ignored', async () => {
+  stored.images = ['/uploads/a.jpg', '/uploads/b.jpg', '/uploads/c.jpg'];
+  const response = await request('/products/' + productId, admin, { keepImages: JSON.stringify(['/uploads/c.jpg', '/uploads/a.jpg', '/uploads/evil.jpg']) }, 'PUT');
+  assert.equal(response.status, 200);
+  assert.deepEqual([...stored.images], ['/uploads/c.jpg', '/uploads/a.jpg']);
+  assert.equal((await request('/products/' + productId, admin, { keepImages: 'not json' }, 'PUT')).status, 400);
+  assert.deepEqual([...stored.images], ['/uploads/c.jpg', '/uploads/a.jpg']);
+});
 test('changed English descriptions regenerate Gujarati while unchanged manual text is kept', async () => {
   await gujaratiFields({ name: stored.name }, stored);
   assert.equal(calls.length, 0);

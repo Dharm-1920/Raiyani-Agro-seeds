@@ -9,7 +9,7 @@ const imagesFrom = list => Array.from(list || []).filter(file => file && file.ty
 // Pasted screenshots are all called "image.png", so give each one a unique name.
 const named = (file, index) => file.name && file.name !== 'image.png' ? file : new File([file], `pasted-${Date.now()}-${index + 1}.${(file.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: file.type });
 
-export default function PhotoPicker({ files, setFiles, disabled = false, editing = false }) {
+export default function PhotoPicker({ files, setFiles, disabled = false, editing = false, existing = [], setExisting }) {
   const input = useRef(null);
   const [dragging, setDragging] = useState(false), [message, setMessage] = useState('');
   const add = (list, how) => {
@@ -48,12 +48,20 @@ export default function PhotoPicker({ files, setFiles, disabled = false, editing
       <input ref={input} type="file" multiple accept="image/*" hidden disabled={disabled} onChange={event => { add(event.target.files, 'choose'); event.target.value = ''; }} />
     </div>
     <span className="photo-picker-status" role="status">{message}</span>
-    {previews.length > 0 && <div className="photo-picker-list">
-      {previews.map(({ file, url }, index) => <figure key={url}>
+    {(existing.length > 0 || previews.length > 0) && <div className="photo-picker-list">
+      {/* Photos the product already has (when editing), then the new ones waiting to be saved. */}
+      {existing.map((url, index) => <figure key={url} className="is-saved">
+        <img src={url} alt={`${tr('Saved photo')} ${index + 1}`} />
+        {index === 0 && <span className="photo-picker-main">{tr('Main')}</span>}
+        <button type="button" disabled={disabled} aria-label={tr('Remove saved photo') + ' ' + (index + 1)} title={tr('Remove photo')} onClick={() => setExisting?.(current => current.filter(item => item !== url))}><Icon name="close" size={14} /></button>
+      </figure>)}
+      {previews.map(({ file, url }, index) => <figure key={url} className="is-new">
         <img src={url} alt={file.name} />
+        {existing.length === 0 && index === 0 && <span className="photo-picker-main">{tr('Main')}</span>}
+        <span className="photo-picker-new">{tr('New')}</span>
         <button type="button" disabled={disabled} aria-label={tr('Remove photo') + ' ' + (index + 1)} title={tr('Remove photo')} onClick={() => setFiles(current => current.filter(item => item !== file))}><Icon name="close" size={14} /></button>
       </figure>)}
     </div>}
-    {editing && <p className="muted">{tr('New photos replace the existing photos. Leave this empty to keep them.')}</p>}
+    {editing && <p className="muted">{tr('New photos are added to the saved photos. Use ✕ to remove a photo, then save.')}</p>}
   </div>;
 }

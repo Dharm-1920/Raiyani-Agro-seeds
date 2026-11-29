@@ -12,4 +12,7 @@
 .photo-picker-list img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-picker-list button{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;cursor:pointer}
 .photo-picker-list button:hover{background:#b3261e}
+.photo-picker-main,.photo-picker-new{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:6px;background:#1e4d33;color:#fff;font-size:10px;font-weight:600}
+.photo-picker-new{left:auto;right:4px;background:#a8792a}
+.photo-picker-list figure.is-new{border-style:dashed;border-color:#a8c49a}
 @media(prefers-reduced-motion:reduce){.upload-area.photo-drop{transition:none}}

@@ -64,8 +64,21 @@ router.put('/:id', protect, adminOnly, upload.array('images'), async (req, res) 
   const gujarati = await gujaratiFields(req.body, p);
   Object.assign(p, changes);
   Object.assign(p, gujarati);
-  if (req.files?.length) { images = await storeImages(req.files); p.images = images; }
+  // keepImages (JSON list of the product's current photo URLs, in display order) lets the admin remove single
+  // photos; new uploads are added after them. Without it, new uploads replace all photos (older app versions).
+  let dropped = [];
+  if (req.body.keepImages !== undefined) {
+    let keep;
+    try { keep = JSON.parse(req.body.keepImages); } catch { keep = null; }
+    if (!Array.isArray(keep) || keep.some(url => typeof url !== 'string')) return res.status(400).json({ message: 'Photo list is not valid. Refresh and try again.' });
+    const current = p.images || [];
+    const kept = [...new Set(keep)].filter(url => current.includes(url));
+    if (req.files?.length) images = await storeImages(req.files);
+    dropped = current.filter(url => !kept.includes(url));
+    p.images = [...kept, ...(images || [])];
+  } else if (req.files?.length) { images = await storeImages(req.files); p.images = images; }
   await p.save();
+  if (dropped.length && process.env.UPLOAD_STORAGE === 'mongodb') await removeImages(dropped).catch(() => {});
   if (p.stock > 0 && p.isActive) await require('../services/notifications').safely(() => require('../services/notifications').notifyRestockedProduct(p._id));
   res.json(p);
   } catch (error) { if (images && process.env.UPLOAD_STORAGE === 'mongodb') await removeImages(images).catch(() => {}); res.status(error.status || 400).json({ message: error.message }); }

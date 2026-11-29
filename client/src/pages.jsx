@@ -17,6 +17,7 @@ import InvoiceButton, { InvoicePreferences } from './invoice.jsx';
 import { PaymentQR, paymentError, refundText } from './payment.jsx';
 import { QuantityControl } from './purchase.jsx';
 import { EnquiryAdd, MyEnquiries } from './enquiry.jsx';
+import ProductGallery from './product-gallery.jsx';
 export const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 export function Img({
   p
@@ -29,7 +30,7 @@ function Card({
   p
 }) {
   return <div className="card">
-      <Link to={`/product/${p._id}`}><div className="product-image"><Img p={p} />{p.stock > 0 && <span className={'fx-stock' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</span>}</div><h3>{productText(p)}</h3></Link>
+      <Link to={`/product/${p._id}`}><div className="product-image"><Img p={p} />{p.images?.filter(Boolean).length > 1 && <span className="photo-count" aria-label={`${p.images.length} ${tr('photos')}`}><Icon name="grid" size={12} />{p.images.length}</span>}{p.stock > 0 && <span className={'fx-stock' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</span>}</div><h3>{productText(p)}</h3></Link>
       <p className="muted"><span className="category-label">{productText(p, "category")}</span>{unitText(p) && <> · {unitText(p)}</>}</p>
       {p.stock > 0 ? <EnquiryAdd key={p._id} product={p} compact /> : <NotifyButton product={p} />}
     </div>;
@@ -183,7 +184,7 @@ export function Product() {
   }, [p, language]);
   if (msg) return <p className="center">{tr(msg)}</p>;
   if (!p) return <div className="detail" aria-busy="true" aria-label={tr("Loading\u2026")}><div className="skeleton product-skeleton" /><div className="skeleton product-skeleton short" /></div>;
-  return <><div className="breadcrumbs"><Link to="/shop">{tr("Shop")}</Link><span>/</span><span>{productText(p, "category")}</span><span>/</span><span>{productText(p)}</span></div><div className="detail"><Img p={p} />
+  return <><div className="breadcrumbs"><Link to="/shop">{tr("Shop")}</Link><span>/</span><span>{productText(p, "category")}</span><span>/</span><span>{productText(p)}</span></div><div className="detail">{p.images?.filter(Boolean).length > 1 ? <ProductGallery product={p} /> : <Img p={p} />}
       <div><h1>{productText(p)}</h1><p className="muted">{productText(p, "category")}{unitText(p) && <> · {unitText(p)}</>}</p>
 <p>{productText(p, "description")}</p>
         {p.stock > 0 ? <><p className={'stock-status' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</p><EnquiryAdd key={p._id} product={p} /></> : <NotifyButton product={p} />}<div className="product-perks"><span><Icon name="pin" size={18} />{tr(" Your local Gondal shop")}</span></div><AskPrice p={p} /></div></div><RelatedProducts product={p} /></>;
