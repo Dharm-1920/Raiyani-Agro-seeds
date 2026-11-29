@@ -34,3 +34,6 @@ html:root:root[data-theme="dark"][data-fx]{--bg:#0f1411;--card:#171e19;--line:#2
 :root[data-theme="dark"] :is(input,select,textarea){background:#121915!important;color:#e8ede4!important;border-color:#2c3730!important}
 :root[data-theme="dark"] :is(input,textarea)::placeholder{color:#7f8a7b!important}
 :root[data-theme="dark"] .hero h1 em{background:linear-gradient(transparent 64%,#4a3b1c 64% 92%,transparent 92%)!important;color:#8fd3a8!important}
+
+/* Pack photos have white backgrounds; keep their whole photo area light in dark mode so the tile looks even. */
+:root[data-theme="dark"] .category .category-photo.is-pack{background:radial-gradient(ellipse at center,#ffffff 0%,#e9eee3 80%)!important;filter:brightness(.94)}

@@ -252,3 +252,6 @@ html[lang="gu"] .hero h1{font-size:58px;line-height:1.4}html[lang="gu"] .nav .ra
 
 /* Phone: the 'Find us' footer column gets the full width so the address and email don't break mid-word */
 @media(max-width:760px){.footer-inner>div:last-child{grid-column:1/-1}.foot .shop-details a{overflow-wrap:anywhere}}
+
+/* Home category tiles: product-pack photos shown whole on a soft backdrop (field photos stay cropped). */
+.category .category-photo.is-pack{object-fit:contain;background:radial-gradient(ellipse at center,#ffffff 0%,#eef2e7 75%);padding:14px 0 4px}
