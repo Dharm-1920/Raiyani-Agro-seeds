@@ -224,3 +224,15 @@ html[data-fx] a.secondary{padding:10px 17px;border-radius:30px;font-size:12px;fo
   .payment-qr .fx-utr input{font-size:17px;letter-spacing:2px}
   .fx-stock{top:7px;right:7px;font-size:8.5px;padding:3px 7px}
 }
+
+/* iPhone: one button per UPI app (iOS has no chooser for upi:// links). */
+.fx-upi-apps{display:grid;gap:10px;margin:4px 0}
+.fx-upi-apps-title{margin:0;font-size:13px;font-weight:600}
+.fx-upi-apps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fx-upi-app-choice{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1px solid #dfe5d6;border-radius:12px;background:#fff;color:#24382b;font-weight:600;font-size:14px;text-decoration:none}
+.fx-upi-app-choice:active{transform:scale(.98)}
+.fx-upi-app-dot{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:8px;color:#fff;font-weight:700;font-size:14px;background:#5b6b60}
+.fx-upi-app-choice.is-gpay .fx-upi-app-dot{background:#1a73e8}
+.fx-upi-app-choice.is-phonepe .fx-upi-app-dot{background:#5f259f}
+.fx-upi-app-choice.is-paytm .fx-upi-app-dot{background:#00b9f1}
+.fx-upi-app-choice.is-other .fx-upi-app-dot{background:#1e4d33}

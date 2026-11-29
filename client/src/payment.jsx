@@ -6,6 +6,25 @@ import { CopyButton } from './shop-ui.jsx';
 export const paymentError = errMsg;
 export const refundText = o => o.refundStatus === 'completed' || o.paymentStatus === 'refunded' ? 'Refund completed.' : o.orderStatus === 'cancelled' && o.paymentStatus === 'paid' ? 'Refund review needed. Contact the shop about your payment.' : o.orderStatus === 'cancelled' && o.paymentReference ? 'If you already paid, contact the shop with your UPI reference for a refund review.' : '';
 const rupees = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+// iPhones have no app chooser for upi:// links (they open whichever UPI app iOS picked), so on iOS we
+// offer a button per app. Each opens that app directly with the same payee, amount and order reference.
+const isIOS = () => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const UPI_APPS = [
+  ['Google Pay', 'tez://upi/pay?', 'gpay'],
+  ['PhonePe', 'phonepe://pay?', 'phonepe'],
+  ['Paytm', 'paytmmp://pay?', 'paytm'],
+];
+function UpiAppButtons({ uri }) {
+  const query = uri.split('?')[1] || '';
+  return <div className="fx-upi-apps" role="group" aria-label={tr('Choose your UPI app')}>
+    <p className="fx-upi-apps-title">{tr('Choose the UPI app you use')}</p>
+    <div className="fx-upi-apps-grid">
+      {UPI_APPS.map(([name, base, key]) => <a key={key} className={'fx-upi-app-choice is-' + key} href={base + query}><span className="fx-upi-app-dot" aria-hidden="true">{name.charAt(0)}</span>{name}</a>)}
+      <a className="fx-upi-app-choice is-other" href={uri}><span className="fx-upi-app-dot" aria-hidden="true"><Icon name="phone" size={14} /></span>{tr('Other UPI app')}</a>
+    </div>
+    <p className="fx-tip"><Icon name="help" size={15} />{tr('If an app does not open, it is not installed – choose another, or scan the QR / copy the UPI ID.')}</p>
+  </div>;
+}
 // Guided UPI payment: 1) pay by app or QR, 2) send the 12-digit UTR, 3) the shop confirms receipt.
 export function PaymentQR({
   orderId,
@@ -74,8 +93,10 @@ export function PaymentQR({
               <div><dt>{tr('Pay to')}</dt><dd>{data.upi.name}</dd></div>
               <div><dt>UPI ID</dt><dd className="fx-upi-id"><code>{data.upi.upiId}</code><CopyButton text={data.upi.upiId} what="UPI ID" /></dd></div>
             </dl>
-            <a className="btn fx-upi-app" href={data.upi.uri}><Icon name="phone" size={19} />{tr('Pay with UPI app')}</a>
-            <p className="fx-tip"><Icon name="help" size={15} />{tr('On this phone? Tap the button. On a computer? Scan the QR with your phone.')}</p>
+            {isIOS() ? <UpiAppButtons uri={data.upi.uri} /> : <>
+              <a className="btn fx-upi-app" href={data.upi.uri}><Icon name="phone" size={19} />{tr('Pay with UPI app')}</a>
+              <p className="fx-tip"><Icon name="help" size={15} />{tr('On this phone? Tap the button. On a computer? Scan the QR with your phone.')}</p>
+            </>}
             <a className="text-link" href={data.upi.qr} download={`order-${orderId}-qr.png`}><Icon name="download" size={16} />{tr('Download QR')}</a>
           </div>
         </div>
