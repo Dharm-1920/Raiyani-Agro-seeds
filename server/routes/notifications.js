@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { isValidObjectId } = require('mongoose');
 const { protect } = require('../middleware');
-const { Notification, StockSubscription, Product, Message } = require('../models');
+const { Notification, StockSubscription, Product, Message, Enquiry } = require('../models');
 const { notifyRestockedProduct, safely } = require('../services/notifications');
 const { normalizePhone } = require('../services/identity');
 const meta = require('../services/whatsapp-meta');
@@ -15,14 +15,16 @@ const handle = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(nex
 router.get('/', handle(async (req, res) => {
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
   const user = req.user._id;
-  const [items, total, unread, subscriptions, orders, messages] = await Promise.all([
+  const [items, total, unread, subscriptions, orders, messages, enquiries] = await Promise.all([
     Notification.find({ user }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 30).limit(30),
     Notification.countDocuments({ user }), Notification.countDocuments({ user, isRead: false }),
     StockSubscription.distinct('product', { user, active: true }),
     req.user.role === 'admin' ? Notification.countDocuments({ user, isRead: false, type: 'purchase' }) : 0,
     req.user.role === 'admin' ? Message.countDocuments({ isRead: false }) : 0,
+    req.user.role === 'admin' ? Enquiry.countDocuments({ status: 'pending' }) : 0,
   ]);
-  res.set('Cache-Control', 'private, no-store').json({ items, unread, subscriptions, whatsappRestockAvailable: meta.configured('restock'), menuCounts: { Orders: orders, Messages: messages }, pages: Math.ceil(total / 30), page });
+  // The Orders badge counts new orders plus enquiries still waiting for approve / reject.
+  res.set('Cache-Control', 'private, no-store').json({ items, unread, subscriptions, whatsappRestockAvailable: meta.configured('restock'), menuCounts: { Orders: orders + enquiries, Messages: messages }, pages: Math.ceil(total / 30), page });
 }));
 router.put('/read-purchases', handle(async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ message: 'Admin access required' });

@@ -1,0 +1,18 @@
+.admin-enquiries .admin-section-title input{min-width:min(340px,100%)}
+.enquiry-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.enquiry-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #e3e7da;border-radius:14px;background:#fff}
+.enquiry-card.is-pending{border-color:#e7c77a;box-shadow:0 0 0 3px #f3dfae40}
+.enquiry-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.enquiry-card header>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.enquiry-card header b{font-size:16px}
+.enquiry-customer-id{font-size:12px;font-weight:700;letter-spacing:.04em;color:#2d5335;background:#e8f0e0;border-radius:6px;padding:2px 8px}
+.enquiry-who{margin:0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+.enquiry-who small{flex-basis:100%;color:#7b836e;font-size:12px}
+.enquiry-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.enquiry-items li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.enquiry-items img,.enquiry-item-dot{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#f1f3ea;display:grid;place-items:center;color:#6a8460}
+.enquiry-items small{display:block;color:#7b836e;font-size:11px}
+.enquiry-note{margin:0;font-size:13px}
+.enquiry-actions{display:flex;gap:8px;margin-top:auto}
+.enquiry-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.enquiry-actions .danger{color:#b3261e;border-color:#e6b8b3}

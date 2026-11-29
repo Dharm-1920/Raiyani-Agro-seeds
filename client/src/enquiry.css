@@ -5,4 +5,15 @@
 .cart-summary .enquiry-field input{margin:0;width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe5d6;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#24382b}
 .cart-summary .enquiry-field input:focus{outline:none;border-color:#719367;box-shadow:0 0 0 3px #71936726}
 .cart-summary .enquiry-send{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;background:#1f7a45;border-color:#1f7a45;color:#fff;text-align:center}
+.enquiry-qty{display:flex;flex-direction:column;align-items:center;gap:4px}
+.enquiry-qty small{font-size:11px}
+.enquiry-sent .enquiry-send{display:inline-flex;align-items:center;gap:8px;background:#1f7a45;border-color:#1f7a45;color:#fff;margin:6px 0 10px}
+.my-enquiries{margin:8px 0 28px;display:grid;gap:12px}
+.my-enquiries-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.my-enquiries-head h2{margin:0;font-size:20px}
+.my-enquiry{border:1px solid #e3e7da;border-radius:12px;padding:14px 16px;background:#fff}
+.my-enquiry-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.my-enquiry-top small{margin-left:auto}
+.my-enquiry ul{margin:10px 0 6px;padding-left:18px;font-size:14px;line-height:1.7}
+.my-enquiry p{margin:4px 0;font-size:13px}
 .cart-summary .enquiry-send:hover{background:#18653a;border-color:#18653a}

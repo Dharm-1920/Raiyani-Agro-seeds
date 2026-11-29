@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { User, Product, Order, Message } = require('../models');
+const { User, Product, Order, Message, Enquiry } = require('../models');
 const { protect, adminOnly } = require('../middleware');
 const notices = require('../services/notifications');
 router.use(protect, adminOnly);
@@ -40,12 +40,12 @@ const startOfShopDay = (now = Date.now()) => { const offset = 330 * 60000; retur
 router.get('/stats', async (req, res) => {
   const paid = { $or: [{ paymentStatus: 'paid' }, { paymentMethod: 'cod', orderStatus: 'delivered' }] };
   const today = { createdAt: { $gte: startOfShopDay() }, orderStatus: { $ne: 'cancelled' } };
-  const [todayTotals, toVerify, toPack, refunds, unreadMessages] = await Promise.all([
+  const [todayTotals, toVerify, toPack, refunds, unreadMessages, pendingEnquiries] = await Promise.all([
     Order.aggregate([{ $match: today }, { $group: { _id: null, n: { $sum: 1 }, t: { $sum: '$totalAmount' } } }]),
     Order.countDocuments(NEEDS.payment), Order.countDocuments(NEEDS.pack), Order.countDocuments(NEEDS.refund),
-    Message.countDocuments({ isRead: { $ne: true } }),
+    Message.countDocuments({ isRead: { $ne: true } }), Enquiry.countDocuments({ status: 'pending' }),
   ]);
-  const attention = { todayOrders: todayTotals[0]?.n || 0, todaySales: todayTotals[0]?.t || 0, toVerify, toPack, refunds, unreadMessages };
+  const attention = { todayOrders: todayTotals[0]?.n || 0, todaySales: todayTotals[0]?.t || 0, toVerify, toPack, refunds, unreadMessages, pendingEnquiries };
   const [orders, users, products, revenue, byStatus, lowStock, top] = await Promise.all([
     Order.countDocuments(), User.countDocuments({ role: 'user' }), Product.countDocuments({ isActive: true }),
     Order.aggregate([{ $match: { ...paid, orderStatus: { $ne: 'cancelled' } } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
@@ -84,6 +84,13 @@ router.put('/orders/:id/status', async (req, res) => {
   res.json(updated);
 });
 router.get('/users', async (req, res) => res.json(await User.find().select('-password').sort({ createdAt: -1 })));
+// Enquiry carts sent by customers from the website.
+const enquiries = require('../services/enquiries');
+router.get('/enquiries', async (req, res) => res.set('Cache-Control', 'private, no-store').json(await enquiries.listForAdmin(req.query)));
+router.put('/enquiries/:id/decision', async (req, res) => {
+  try { res.json(await enquiries.decide(req.params.id, req.user, req.body)); }
+  catch (error) { res.status(error.status || 500).json({ message: error.status ? error.message : 'The enquiry could not be updated. Please retry.' }); }
+});
 router.put('/users/:id/role', async (req, res) => {
   if (String(req.user._id) === req.params.id) return res.status(400).json({ message: 'You cannot change your own role' });
   res.json(await User.findByIdAndUpdate(req.params.id, { role: req.body.role === 'admin' ? 'admin' : 'user' }, { new: true }).select('-password'));

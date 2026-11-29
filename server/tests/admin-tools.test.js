@@ -3,7 +3,7 @@ const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { Product, Order, User, Message } = require('../models');
+const { Product, Order, User, Message, Enquiry } = require('../models');
 const notifications = require('../services/notifications');
 const admin = { _id: '000000000000000000000003', role: 'admin' };
 const shopper = { _id: '000000000000000000000001', role: 'user' };
@@ -61,9 +61,9 @@ test('order work-queue filters map to safe queries', async () => {
 });
 test('dashboard stats include today and the work queues', async () => {
   Order.countDocuments = async () => 1; User.countDocuments = async () => 4; Product.countDocuments = async () => 9;
-  Message.countDocuments = async () => 2;
+  Message.countDocuments = async () => 2; Enquiry.countDocuments = async q => q.status === 'pending' ? 5 : 0;
   Order.aggregate = async pipeline => pipeline[0].$match?.createdAt ? [{ n: 3, t: 1250 }] : [];
   Product.find = () => ({ select: () => ({ sort: () => ({ limit: async () => [] }) }) });
   const data = await (await send('/api/admin/stats', admin, null, 'GET')).json();
-  assert.deepEqual(data.attention, { todayOrders: 3, todaySales: 1250, toVerify: 1, toPack: 1, refunds: 1, unreadMessages: 2 });
+  assert.deepEqual(data.attention, { todayOrders: 3, todaySales: 1250, toVerify: 1, toPack: 1, refunds: 1, unreadMessages: 2, pendingEnquiries: 5 });
 });

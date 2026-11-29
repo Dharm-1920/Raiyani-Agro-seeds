@@ -4,7 +4,14 @@ const deliveryAddressSchema = new Schema({
   label: String, name: String, phone: String, line1: String, line2: String,
   landmark: String, city: String, state: String, postalCode: String,
 });
-const User = mongoose.model('User', new Schema({
+// Running numbers (customer IDs, enquiry numbers). $inc is atomic, so two sign-ups never share a number.
+const Counter = mongoose.model('Counter', new Schema({ _id: String, seq: { type: Number, default: 0 } }));
+const nextNumber = async name => (await Counter.findOneAndUpdate({ _id: name }, { $inc: { seq: 1 } }, { new: true, upsert: true })).seq;
+const CUSTOMER_ID_START = 1000; // first customer is RAS-1001
+const nextCustomerId = async () => CUSTOMER_ID_START + await nextNumber('customer');
+const userSchema = new Schema({
+  // Short number shown as "RAS-1001" so the shop can find a customer quickly.
+  customerId: { type: Number, unique: true, sparse: true },
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   phone: String, address: String,
@@ -18,7 +25,9 @@ const User = mongoose.model('User', new Schema({
   cart: [{ product: { type: Schema.Types.ObjectId, ref: 'Product' }, qty: { type: Number, min: 1, max: 10000 } }],
   password: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
-}, { timestamps: true }));
+}, { timestamps: true });
+userSchema.pre('save', async function assignCustomerId() { if (this.isNew && !this.customerId) this.customerId = await nextCustomerId(); });
+const User = mongoose.model('User', userSchema);
 const Product = mongoose.model('Product', new Schema({
   name: { type: String, required: true, trim: true },
   description: { type: String, default: '' },
@@ -59,6 +68,16 @@ const Order = mongoose.model('Order', new Schema({
   invoiceWhatsApp: { type: Boolean, default: false },
   invoicePhone: String,
   refundStatus: { type: String, enum: ['none', 'pending_review', 'completed'], default: 'none' },
+}, { timestamps: true }));
+// A customer's enquiry cart, sent from the website. The shop approves or rejects it; prices are agreed on WhatsApp/phone.
+const Enquiry = mongoose.model('Enquiry', new Schema({
+  number: { type: Number, required: true, unique: true }, // shown as "ENQ-12"
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  customerId: { type: Number, index: true },
+  name: String, phone: String, email: String, place: String,
+  items: [{ product: { type: Schema.Types.ObjectId, ref: 'Product' }, name: String, nameGu: String, category: String, image: String, qty: { type: Number, min: 1, max: 10000 } }],
+  status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },
+  note: String, decidedAt: Date, decidedBy: { type: Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true }));
 // Walk-in bills are separate from website orders and never create a customer login.
 const counterCustomerSchema = new Schema({
@@ -151,7 +170,7 @@ const Message = mongoose.model('Message', new Schema({
 const notificationSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   eventKey: { type: String, required: true },
-  type: { type: String, enum: ['restock', 'delivery', 'purchase'], required: true },
+  type: { type: String, enum: ['restock', 'delivery', 'purchase', 'enquiry'], required: true },
   title: String, titleGu: String, message: String, messageGu: String, link: String,
   isRead: { type: Boolean, default: false },
 }, { timestamps: true });
@@ -222,4 +241,4 @@ const restockDeliverySchema = new Schema({
 restockDeliverySchema.index({ status: 1, nextAttemptAt: 1 });
 const RestockDelivery = mongoose.model('RestockDelivery', restockDeliverySchema);
 [InvoiceDelivery, PaymentReminder, RestockDelivery].forEach(model => model.schema.add({ deliveryStatus: String, deliveryTimestamp: Number, deliveryRank: Number }));
-module.exports = { User, Product, Order, CounterBill, CounterCustomer, Expense, Purchase, SupplierPayment, DayClose, JournalEntry, PaymentReminder, Message, Notification, DeviceToken, StockSubscription, ProductImage, AuthToken, InvoiceDelivery, WhatsAppPreference, RestockDelivery };
+module.exports = { Counter, nextNumber, nextCustomerId, Enquiry, User, Product, Order, CounterBill, CounterCustomer, Expense, Purchase, SupplierPayment, DayClose, JournalEntry, PaymentReminder, Message, Notification, DeviceToken, StockSubscription, ProductImage, AuthToken, InvoiceDelivery, WhatsAppPreference, RestockDelivery };

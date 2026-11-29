@@ -37,7 +37,7 @@ export function ProfileMenu() {
   };
   return <div className="profile-menu" ref={root}>
     <button type="button" className={'profile-trigger' + (open ? ' is-open' : '')} ref={trigger} aria-label={`${tr('My profile')}: ${user.name}`} title={tr('My profile')} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}><Avatar name={user.name} /></button>
-    {open && <div className="profile-popover" id={id}><div className="profile-popover-heading"><Avatar name={user.name} /><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
+    {open && <div className="profile-popover" id={id}><div className="profile-popover-heading"><Avatar name={user.name} /><div><strong>{user.name}</strong><small>{user.email}</small>{user.customerCode && <small className="customer-code">{tr('Customer ID')}: <b>{user.customerCode}</b></small>}</div></div>
       <nav className="profile-links" aria-label={tr('Profile shortcuts')} onClick={event => { if (event.target.closest('a')) setOpen(false); }}>
         <Link to="/account"><Icon name="user" size={19} /><span>{tr('My profile')}<small>{tr('Manage your personal details')}</small></span><Icon name="arrow" size={15} /></Link>
         <Link to="/orders"><Icon name="bag" size={19} /><span>{tr('Order')}<small>{tr('Track deliveries and download invoices')}</small></span><Icon name="arrow" size={15} /></Link>
@@ -80,7 +80,7 @@ export function AccountProfile() {
   };
   const editAddress = () => { document.getElementById('delivery-address')?.scrollIntoView({ block: 'start', behavior: 'auto' }); };
   return <div className="account-profile">
-    <header className="account-hero"><Avatar name={user.name} large /><div><span className="eyebrow">{tr('YOUR PERSONAL SPACE')}</span><h1>{user.name}</h1><p>{user.email}</p></div><Link className="secondary account-shop-link" to="/shop">{tr('Continue shopping')} <Icon name="arrow" size={17} /></Link></header>
+    <header className="account-hero"><Avatar name={user.name} large /><div><span className="eyebrow">{tr('YOUR PERSONAL SPACE')}</span><h1>{user.name}</h1><p>{user.email}</p>{user.customerCode && <p className="customer-code">{tr('Customer ID')}: <b>{user.customerCode}</b></p>}</div><Link className="secondary account-shop-link" to="/shop">{tr('Continue shopping')} <Icon name="arrow" size={17} /></Link></header>
     <div className="account-layout"><aside className="account-sidebar"><h2>{tr('My account')}</h2><a href="#account-details"><Icon name="user" size={19} />{tr('Profile details')}</a><Link to="/orders"><Icon name="bag" size={19} />{tr('Order')}</Link><a href="#delivery-address" onClick={editAddress}><Icon name="pin" size={19} />{tr('Address')}</a><Link to="/notifications"><Icon name="menu" size={19} />{tr('Notifications')}</Link><div className="account-help"><Icon name="leaf" size={24} /><p>{tr('A little care. A better harvest.')}</p><Link to="/contact">{tr('Need help? Contact us')} →</Link></div></aside>
     <div className="account-content"><AddressBook />
     <section className="account-panel account-recent"><div className="account-panel-heading"><div><span className="eyebrow">{tr('YOUR PURCHASES')}</span><h2>{tr('Recent orders')}</h2></div><Link to="/orders">{tr('View all orders')} →</Link></div>

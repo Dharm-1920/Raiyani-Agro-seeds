@@ -3,7 +3,8 @@ const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { Notification, StockSubscription, Product, User, Order, Message } = require('../models');
+const { Notification, StockSubscription, Product, User, Order, Message, Enquiry } = require('../models');
+Enquiry.countDocuments = async () => 0; // no pending enquiries in these badge tests
 const service = require('../services/notifications');
 const meta = require('../services/whatsapp-meta');
 const { WhatsAppPreference } = require('../models');

@@ -15,8 +15,11 @@ function normalizeEmail(value) {
 function validPassword(value) {
   return typeof value === 'string' && value.length >= 8 && Buffer.byteLength(value, 'utf8') <= 72;
 }
+// "RAS-1001" for display; parseCustomerCode accepts "RAS-1001", "ras1001" or "1001".
+const customerCode = number => number ? 'RAS-' + number : '';
+const parseCustomerCode = value => { const match = /^\s*(?:ras\s*-?\s*)?(\d{1,9})\s*$/i.exec(String(value ?? '')); return match ? Number(match[1]) : null; };
 function publicUser(u) {
-  return { id: u._id, name: u.name, email: u.email, phone: u.phone, address: u.address, role: u.role, emailVerified: Boolean(u.emailVerified), googleLinked: Boolean(u.googleId), passwordEnabled: u.passwordEnabled !== false };
+  return { id: u._id, customerId: u.customerId || null, customerCode: customerCode(u.customerId), name: u.name, email: u.email, phone: u.phone, address: u.address, role: u.role, emailVerified: Boolean(u.emailVerified), googleLinked: Boolean(u.googleId), passwordEnabled: u.passwordEnabled !== false };
 }
 function sign(res, user) {
   const token = jwt.sign({ id: user._id, version: user.authVersion || 0 }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
@@ -29,4 +32,4 @@ function publicOrigin() {
 }
 const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('base64url');
-module.exports = { normalizePhone, normalizeEmail, validPassword, publicUser, sign, publicOrigin, hashToken, newToken };
+module.exports = { customerCode, parseCustomerCode, normalizePhone, normalizeEmail, validPassword, publicUser, sign, publicOrigin, hashToken, newToken };
