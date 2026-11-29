@@ -7,6 +7,7 @@ import { Home, Shop, Product, MyOrders, Contact, Account } from './pages';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { MobileDock } from './shop-ui.jsx';
 import { EnquiryCartPage, useEnquiryCart } from './enquiry.jsx';
+import PendingPaymentsPage from './pending-payments.jsx';
 import { ScrollReveal, ScrollProgress, BackToTop, CartToast, useSmartHeader, useRipple, useCoverParallax } from './interactions.jsx';
 // Admin, counter billing and bookkeeping load only when an administrator opens them.
 const Admin = lazy(() => import('./admin'));
@@ -34,7 +35,7 @@ function Guard({
   if (admin && user.role !== 'admin') return <Navigate to="/admin/login" replace />;
   return children;
 }
-const PAGE_TITLES = { '/home': 'Home', '/shop': 'Shop', '/about': 'About us', '/our-story': 'Our story', '/our-team': 'Our team', '/blog': 'Blog', '/contact': 'Contact us', '/cart': 'Your cart', '/checkout': 'Checkout', '/orders': 'My orders', '/account': 'My account', '/notifications': 'Notifications', '/login': 'Sign in', '/register': 'Create account', '/admin': 'Admin', '/admin/login': 'Admin sign in' };
+const PAGE_TITLES = { '/home': 'Home', '/shop': 'Shop', '/about': 'About us', '/our-story': 'Our story', '/our-team': 'Our team', '/blog': 'Blog', '/contact': 'Contact us', '/cart': 'Your cart', '/checkout': 'Checkout', '/orders': 'My orders', '/payments': 'Pending payments', '/account': 'My account', '/notifications': 'Notifications', '/login': 'Sign in', '/register': 'Create account', '/admin': 'Admin', '/admin/login': 'Admin sign in' };
 export const shopTitle = (page, language) => {
   const shop = language === 'gu' ? 'રૈયાણી એગ્રો સીડ્સ, ગોંડલ' : 'Raiyani Agro Seeds, Gondal';
   return page ? `${page} | ${shop}` : shop;
@@ -129,6 +130,7 @@ export default function App() {
           <Route path="/cart" element={<EnquiryCartPage />} />
           <Route path="/checkout" element={<Navigate to="/shop" replace />} />
           <Route path="/orders" element={<Guard><MyOrders /></Guard>} />
+          <Route path="/payments" element={<Guard><PendingPaymentsPage /></Guard>} />
           <Route path="/notifications" element={<Guard><NotificationsPage /></Guard>} />
           <Route path="/login" element={user ? <Navigate to="/home" replace /> : <CustomerAuth />} />
           <Route path="/register" element={user ? <Navigate to="/home" replace /> : <CustomerAuth register />} />

@@ -86,7 +86,7 @@ const STATUS_TONE = { pending: 'placed', approved: 'confirmed', rejected: 'cance
 const rupees = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 /** Delivery details + UPI / cash on delivery for an approved enquiry. Creates a normal order at the agreed price. */
-function PayEnquiry({ enquiry, onOrdered, onCancel }) {
+export function PayEnquiry({ enquiry, onOrdered, onCancel }) {
   const { user } = useAuth();
   const { language } = useLanguage();
   const [shipping, setShipping] = useState({ name: user?.name || enquiry.name || '', phone: user?.phone || enquiry.phone || '', address: user?.address || enquiry.place || '' });

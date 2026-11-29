@@ -1,0 +1,19 @@
+.pending-page{display:grid;gap:18px}
+.pending-summary{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:18px 20px;border-radius:14px;background:#1e4d33;color:#f3f7ee}
+.pending-summary b{font-size:28px;letter-spacing:-.02em}
+.pending-summary small{margin-left:auto;opacity:.8}
+.pending-group{display:grid;gap:10px}
+.pending-group h2{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:17px}
+.pending-card{display:grid;gap:8px;padding:14px 16px;border:1px solid #e3e7da;border-radius:12px;background:#fff}
+.pending-card.needs-action{border-color:#e7c77a;box-shadow:0 0 0 3px #f3dfae40}
+.pending-card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pending-amount{font-size:18px;font-weight:700;color:#1e4d33;font-variant-numeric:tabular-nums}
+.pending-items{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+.pending-card .btn{justify-self:start;display:inline-flex;align-items:center;gap:8px}
+.pending-card p{margin:0;font-size:13px}
+.pending-foot{margin:0}
+/* Banner on My orders and the account page. */
+.pending-banner{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 16px;border:1px solid #d8e3cf;border-radius:12px;background:#f2f7ed;color:#24402c;text-decoration:none}
+.pending-banner.needs-action{border-color:#e7c77a;background:#fff8e6}
+.pending-banner>span{display:grid;flex:1}
+.pending-banner small{color:#6b7563}
