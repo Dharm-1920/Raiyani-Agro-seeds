@@ -16,7 +16,7 @@ import { NotifyButton } from './notifications.jsx';
 import InvoiceButton, { InvoicePreferences } from './invoice.jsx';
 import { PaymentQR, paymentError, refundText } from './payment.jsx';
 import { QuantityControl } from './purchase.jsx';
-import { EnquiryAdd, MyEnquiries } from './enquiry.jsx';
+import { EnquiryAdd, MyEnquiries, orderedMessage } from './enquiry.jsx';
 import ProductGallery from './product-gallery.jsx';
 import { PendingPaymentsBanner } from './pending-payments.jsx';
 export const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -419,7 +419,7 @@ export function MyOrders() {
   return <div className="box wide fx-orders">
     <div className="orders-heading"><div><span className="eyebrow">{tr('YOUR PURCHASES')}</span><h1>{tr('My orders')}</h1></div><button className="secondary" disabled={Boolean(busy)} onClick={() => { setError(''); load(); }}><Icon name="refresh" size={16} />{tr('Refresh orders')}</button></div>
     <PendingPaymentsBanner key={orders ? orders.length + ':' + orders.filter(o => o.paymentStatus === 'paid').length : 'loading'} />
-    <MyEnquiries onOrdered={(order, method) => { setError(''); setMessage(method === 'upi' ? 'Order placed. Scan the QR to pay.' : 'Order placed. Pay when you receive it.'); if (method === 'upi') setQrOrder(order._id); load(); }} />
+    <MyEnquiries onOrdered={(order, method, paid, problem) => { setError(''); setMessage(orderedMessage(method, paid, problem)); if (method === 'upi') setQrOrder(order._id); load(); }} />
     {loc.state?.placed && !loc.state?.paymentMessage && <section className="fx-success" role="status"><span className="fx-success-icon" aria-hidden="true"><Icon name="check" size={26} /></span><div><h2>{tr('Thank you! Your order was placed.')}</h2><p>{tr(placedUpi ? 'Complete your UPI payment below. The shop confirms your order after checking the payment.' : 'We will prepare your order. Pay in cash when it arrives.')}</p></div></section>}
     {qrOrder && <PaymentQR orderId={qrOrder} onClose={() => setQrOrder(null)} onSubmitted={load} />}
     {message && <p className="payment-note" role="status">{tr(message)}</p>}

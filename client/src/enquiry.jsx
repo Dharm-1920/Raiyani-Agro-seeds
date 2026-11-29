@@ -10,6 +10,11 @@ import Icon from './icons';
 import { QuantityControl, animateCartAdd } from './purchase.jsx';
 import { haptic } from './interactions.jsx';
 import './enquiry.css';
+import { payOnline } from './razorpay.js';
+/** Message shown after an enquiry becomes an order. */
+export const orderedMessage = (method, paid, problem) => problem ? problem
+  : method === 'online' ? (paid ? 'Payment received. Thank you! Your order is confirmed.' : 'Order placed. Payment not finished yet – pay it from Pending payments.')
+  : method === 'upi' ? 'Order placed. Scan the QR to pay.' : 'Order placed. Pay when you receive it.';
 
 const KEY = 'ras-enquiry-cart';
 const MAX_QTY = 10000;
@@ -91,15 +96,24 @@ export function PayEnquiry({ enquiry, onOrdered, onCancel }) {
   const { language } = useLanguage();
   const [shipping, setShipping] = useState({ name: user?.name || enquiry.name || '', phone: user?.phone || enquiry.phone || '', address: user?.address || enquiry.place || '' });
   const [options, setOptions] = useState(null), [method, setMethod] = useState('cod'), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  useEffect(() => { api.get('/payments/options').then(r => { setOptions(r.data); if (r.data.upi) setMethod('upi'); }).catch(() => setOptions({ upi: false })); }, []);
+  // Online (Razorpay, confirmed automatically) is preferred when set up; the manual UPI QR is then not offered.
+  useEffect(() => { api.get('/payments/options').then(r => { setOptions(r.data); if (r.data.online) setMethod('online'); else if (r.data.upi) setMethod('upi'); }).catch(() => setOptions({ upi: false })); }, []);
   const change = key => event => setShipping(current => ({ ...current, [key]: event.target.value }));
   const submit = async event => {
     event.preventDefault();
     setBusy(true); setError('');
+    let order;
     try {
       const { data } = await api.post(`/enquiries/${enquiry._id}/order`, { accountId: user?.id, shipping: { name: shipping.name.trim(), phone: shipping.phone.trim(), address: shipping.address.trim() }, paymentMethod: method, invoiceLanguage: language === 'gu' ? 'gu' : 'en' });
-      onOrdered(data.order, method);
-    } catch (e) { setError(errMsg(e)); setBusy(false); }
+      order = data.order;
+      if (method !== 'online') return onOrdered(order, method, false);
+      const result = await payOnline(order._id, data.razorpay);
+      onOrdered(result.order || order, method, result.paid);
+    } catch (e) {
+      // The order exists even if the payment window failed; it can be paid later from Pending payments.
+      if (order) return onOrdered(order, method, false, errMsg(e));
+      setError(errMsg(e)); setBusy(false);
+    }
   };
   return <form className="pay-enquiry" onSubmit={submit}>
     <strong>{tr('Delivery details')}</strong>
@@ -107,11 +121,12 @@ export function PayEnquiry({ enquiry, onOrdered, onCancel }) {
     <label>{tr('Phone')}<input required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" value={shipping.phone} onChange={change('phone')} /></label>
     <label>{tr('Address')}<textarea required rows={2} maxLength={500} autoComplete="street-address" value={shipping.address} onChange={change('address')} /></label>
     <fieldset className="pay-enquiry-methods"><legend>{tr('Payment')}</legend>
-      {options?.upi && <label className={method === 'upi' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="upi" checked={method === 'upi'} onChange={() => setMethod('upi')} /><span><b>{tr('UPI QR')}</b><small>{tr('Pay now with any UPI app')}</small></span></label>}
+      {options?.online && <label className={method === 'online' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="online" checked={method === 'online'} onChange={() => setMethod('online')} /><span><b>{tr('Pay online')}</b><small>{tr('UPI, card or net banking · confirmed instantly')}</small></span></label>}
+      {options?.upi && !options?.online &&<label className={method === 'upi' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="upi" checked={method === 'upi'} onChange={() => setMethod('upi')} /><span><b>{tr('UPI QR')}</b><small>{tr('Pay now with any UPI app')}</small></span></label>}
       <label className={method === 'cod' ? 'is-on' : ''}><input type="radio" name={'pay-' + enquiry._id} value="cod" checked={method === 'cod'} onChange={() => setMethod('cod')} /><span><b>{tr('Cash on delivery')}</b><small>{tr('Pay when you receive it')}</small></span></label>
     </fieldset>
     {error && <p className="err" role="alert">{tr(error)}</p>}
-    <div className="pay-enquiry-actions"><button type="submit" className="btn" disabled={busy || !options}>{tr(busy ? 'Placing order…' : method === 'upi' ? 'Pay' : 'Place order')} {rupees(enquiry.total)}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>{tr('Cancel')}</button></div>
+    <div className="pay-enquiry-actions"><button type="submit" className="btn" disabled={busy || !options}>{tr(busy ? 'Placing order…' : method === 'cod' ? 'Place order' : 'Pay')} {rupees(enquiry.total)}</button><button type="button" className="secondary" disabled={busy} onClick={onCancel}>{tr('Cancel')}</button></div>
   </form>;
 }
 
@@ -132,11 +147,41 @@ export function MyEnquiries({ onOrdered }) {
       {e.note && <p className="muted">{tr('Shop note')}: {e.note}</p>}
       {e.status === 'pending' && <a className="text-link" href={whatsappHref(enquiryMessage(e))} target="_blank" rel="noreferrer">{tr('Send again on WhatsApp')} ↗</a>}
       {e.status === 'approved' && (paying === e._id
-        ? <PayEnquiry enquiry={e} onCancel={() => setPaying('')} onOrdered={(order, method) => { setPaying(''); load(); onOrdered?.(order, method); }} />
+        ? <PayEnquiry enquiry={e} onCancel={() => setPaying('')} onOrdered={(...result) => { setPaying(''); load(); onOrdered?.(...result); }} />
         : <button type="button" className="btn pay-enquiry-open" onClick={() => setPaying(e._id)}><Icon name="cash" size={18} />{tr('Pay now')} · {rupees(e.total)}</button>)}
       {e.status === 'ordered' && e.order && <p className="muted">{tr('Order')} #{String(e.order).slice(-8).toUpperCase()} — {tr('see it in your orders below.')}</p>}
     </article>)}
   </section>;
+}
+
+/** After sending: waits for the shop's decision (checks every few seconds) and, once approved,
+ *  shows the agreed prices with the payment options right here. */
+function EnquirySent({ sent }) {
+  const navigate = useNavigate();
+  const [enquiry, setEnquiry] = useState(sent), [paying, setPaying] = useState(false);
+  useEffect(() => {
+    if (enquiry.status !== 'pending') return;
+    let alive = true;
+    const check = () => api.get('/enquiries/mine').then(r => { const latest = r.data.find(e => e._id === sent._id); if (alive && latest) setEnquiry(current => ({ ...current, ...latest })); }).catch(() => {});
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 8000);
+    const visible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', visible); };
+  }, [enquiry.status, sent._id]);
+  const ordered = (order, method, paid, problem) => navigate('/orders', { state: { paymentMessage: orderedMessage(method, paid, problem), qrOrder: method === 'upi' ? order._id : null } });
+  if (enquiry.status === 'approved') return <div className="enquiry-approved">
+    <div className="enquiry-approved-head"><Icon name="check" size={30} /><div><h2>{tr('Approved')} · {enquiry.code}</h2><p>{tr('The shop has set the price. Pay now to confirm your order.')}</p></div></div>
+    <ul className="enquiry-approved-items">{enquiry.items.map((item, k) => <li key={k}><span>{productText(item)} × {item.qty}</span><span className="muted">{rupees(item.price)} {tr('each')}</span><b>{rupees(item.price * item.qty)}</b></li>)}</ul>
+    {enquiry.deliveryFee > 0 && <p className="enquiry-approved-row"><span>{tr('Delivery')}</span><b>{rupees(enquiry.deliveryFee)}</b></p>}
+    <p className="enquiry-approved-row is-total"><span>{tr('Total')}</span><b>{rupees(enquiry.total)}</b></p>
+    {enquiry.note && <p className="muted">{tr('Shop note')}: {enquiry.note}</p>}
+    {paying ? <PayEnquiry enquiry={enquiry} onCancel={() => setPaying(false)} onOrdered={ordered} />
+      : <button type="button" className="btn enquiry-send" onClick={() => setPaying(true)}><Icon name="cash" size={18} />{tr('Pay now')} · {rupees(enquiry.total)}</button>}
+  </div>;
+  if (enquiry.status === 'rejected') return <div className="empty-state cart-empty enquiry-sent"><Icon name="close" size={40} /><h2>{tr('Not approved')} · {enquiry.code}</h2><p>{tr('The shop could not accept this enquiry.')}{enquiry.note && <> {tr('Shop note')}: {enquiry.note}</>}</p><Link className="btn" to="/shop">{tr('Browse products')}<Icon name="arrow" size={18} /></Link></div>;
+  return <div className="empty-state cart-empty enquiry-sent"><Icon name="check" size={40} /><h2>{tr('Enquiry sent')} · {enquiry.code}</h2><p>{tr('The shop can see your enquiry now. Keep this page open: when the shop approves it, the price and payment options appear here. Your customer ID is')} <b>{enquiry.customerCode}</b>.</p>
+    <p className="enquiry-waiting" role="status"><span className="enquiry-waiting-dot" aria-hidden="true" />{tr('Waiting for the shop to approve…')}</p>
+    <div className="enquiry-sent-actions"><a className="btn enquiry-send" href={sent.href} target="_blank" rel="noreferrer"><Icon name="phone" size={18} />{tr(sent.opened ? 'Open WhatsApp again' : 'Send on WhatsApp')}</a><Link className="secondary" to="/payments">{tr('Pending payments')} →</Link></div></div>;
 }
 
 /** WhatsApp text for a saved enquiry: enquiry number and customer ID first so the shop can find it at once. */
@@ -190,7 +235,7 @@ export function EnquiryCartPage() {
       setError(errMsg(e));
     } finally { setSending(false); }
   };
-  if (sent) return <div className="empty-state cart-empty enquiry-sent"><Icon name="check" size={40} /><h2>{tr('Enquiry sent')} · {sent.code}</h2><p>{tr('The shop can see your enquiry now. You will get a notification when it is approved. Your customer ID is')} <b>{sent.customerCode}</b>.</p><a className="btn enquiry-send" href={sent.href} target="_blank" rel="noreferrer"><Icon name="phone" size={18} />{tr(sent.opened ? 'Open WhatsApp again' : 'Send on WhatsApp')}</a><Link className="text-link" to="/orders">{tr('See my enquiries')} →</Link></div>;
+  if (sent) return <EnquirySent sent={sent} />;
   if (!list.length) return <div className="empty-state cart-empty"><Icon name="bag" size={40} /><h2>{tr('Your cart is empty')}</h2><p>{tr('Add the products you need, then send us the full list on WhatsApp. We will reply with prices and availability.')}</p><Link className="btn" to="/shop">{tr('Browse products')}<Icon name="arrow" size={18} /></Link></div>;
   const count = list.reduce((sum, i) => sum + i.qty, 0);
   const sendLabel = user ? (sending ? 'Sending…' : 'Send enquiry') : 'Sign in to send enquiry';

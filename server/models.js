@@ -51,7 +51,9 @@ const Order = mongoose.model('Order', new Schema({
   items: [{ product: { type: Schema.Types.ObjectId, ref: 'Product' }, name: String, nameGu: String, price: Number, qty: Number }],
   shipping: { name: String, phone: String, address: String },
   itemsTotal: Number, shippingFee: Number, totalAmount: Number,
-  paymentMethod: { type: String, enum: ['upi', 'cod'], required: true },
+  // online = Razorpay (UPI, cards, net banking), confirmed automatically; upi = shop's UPI QR, checked by hand.
+  paymentMethod: { type: String, enum: ['upi', 'cod', 'online'], required: true },
+  gateway: String, gatewayOrderId: { type: String, index: true, sparse: true },
   paymentStatus: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
   orderStatus: { type: String, enum: ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled'], default: 'placed' },
   transactionId: String, paymentReference: String, paymentSubmittedAt: Date,

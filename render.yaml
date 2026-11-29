@@ -26,3 +26,10 @@ services:
         sync: false
       - key: SHOP_UPI_NAME
         value: Raiyani Agro Seeds
+      # Razorpay (automatic payment confirmation). From Razorpay Dashboard → Account & Settings → API Keys / Webhooks.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false

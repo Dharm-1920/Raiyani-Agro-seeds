@@ -93,11 +93,11 @@ async function decide(id, admin, body = {}) {
   const code = enquiryCode(enquiry.number);
   const approved = status === 'approved';
   await notices.safely(() => notices.send(enquiry.user, `enquiry:${enquiry._id}:${status}`, {
-    type: 'enquiry', link: '/orders',
+    type: 'enquiry', link: approved ? '/payments' : '/orders',
     title: approved ? `Enquiry ${code} approved` : `Enquiry ${code} not approved`,
     titleGu: approved ? `પૂછપરછ ${code} મંજૂર` : `પૂછપરછ ${code} મંજૂર નથી`,
-    message: (approved ? `The shop has approved your enquiry. Total ₹${enquiry.total}. Open My orders to pay.` : 'The shop could not accept this enquiry.') + (enquiry.note ? ' ' + enquiry.note : ''),
-    messageGu: (approved ? `દુકાને તમારી પૂછપરછ મંજૂર કરી છે. કુલ ₹${enquiry.total}. ચુકવણી માટે મારા ઓર્ડર ખોલો.` : 'દુકાન આ પૂછપરછ સ્વીકારી શકી નથી.') + (enquiry.note ? ' ' + enquiry.note : ''),
+    message: (approved ? `The shop has approved your enquiry. Total ₹${enquiry.total}. Tap to pay now.` : 'The shop could not accept this enquiry.') + (enquiry.note ? ' ' + enquiry.note : ''),
+    messageGu: (approved ? `દુકાને તમારી પૂછપરછ મંજૂર કરી છે. કુલ ₹${enquiry.total}. હમણાં ચૂકવવા ટેપ કરો.` : 'દુકાન આ પૂછપરછ સ્વીકારી શકી નથી.') + (enquiry.note ? ' ' + enquiry.note : ''),
   }));
   return view(enquiry);
 }

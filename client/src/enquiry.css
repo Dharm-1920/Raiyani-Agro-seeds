@@ -7,6 +7,23 @@
 .cart-summary .enquiry-send{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;background:#1f7a45;border-color:#1f7a45;color:#fff;text-align:center}
 .enquiry-qty{display:flex;flex-direction:column;align-items:center;gap:4px}
 .enquiry-qty small{font-size:11px}
+.enquiry-sent-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.enquiry-sent-actions .secondary{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:30px;text-decoration:none}
+.enquiry-waiting{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#6b7563}
+.enquiry-waiting-dot{width:9px;height:9px;border-radius:50%;background:#d6a23a;animation:enquiry-pulse 1.4s ease-in-out infinite}
+@keyframes enquiry-pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.enquiry-waiting-dot{animation:none}}
+.enquiry-approved{max-width:620px;margin:20px auto 40px;display:grid;gap:12px;padding:24px;border:1px solid #9ec08c;border-radius:16px;background:#fff;box-shadow:0 0 0 4px #cfe3c340}
+.enquiry-approved-head{display:flex;align-items:center;gap:14px;color:#1e4d33}
+.enquiry-approved-head h2{margin:0;font-size:22px}
+.enquiry-approved-head p{margin:2px 0 0;color:#5f6d55;font-size:14px}
+.enquiry-approved-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.enquiry-approved-items li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed #e3e7da;font-size:14px}
+.enquiry-approved-row{display:flex;justify-content:space-between;margin:0;font-size:14px}
+.enquiry-approved-row.is-total{font-size:16px;padding-top:6px}
+.enquiry-approved-row.is-total b{font-size:22px;color:#1e4d33}
+.enquiry-approved .enquiry-send{justify-self:start;display:inline-flex;align-items:center;gap:8px;background:#1f7a45;border-color:#1f7a45;color:#fff}
+@media(max-width:520px){.enquiry-approved{padding:16px}.enquiry-approved-items li{grid-template-columns:minmax(0,1fr) auto}.enquiry-approved-items li .muted{display:none}}
 .enquiry-sent .enquiry-send{display:inline-flex;align-items:center;gap:8px;background:#1f7a45;border-color:#1f7a45;color:#fff;margin:6px 0 10px}
 .my-enquiries{margin:8px 0 28px;display:grid;gap:12px}
 .my-enquiries-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

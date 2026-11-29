@@ -9,7 +9,8 @@ import api, { errMsg } from './api';
 import { productText, tr } from './language.jsx';
 import Icon from './icons';
 import { PaymentQR } from './payment.jsx';
-import { PayEnquiry } from './enquiry.jsx';
+import { PayEnquiry, orderedMessage } from './enquiry.jsx';
+import { payOnline } from './razorpay.js';
 import './pending-payments.css';
 
 const rupees = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -21,7 +22,7 @@ export function pendingPayments(orders = [], enquiries = []) {
   const unpaid = orders.filter(o => open(o) && o.paymentStatus !== 'paid' && o.paymentStatus !== 'refunded');
   const groups = {
     quotes: enquiries.filter(e => e.status === 'approved' && e.total > 0),
-    upiToPay: unpaid.filter(o => o.paymentMethod === 'upi' && !o.paymentReference),
+    upiToPay: unpaid.filter(o => (o.paymentMethod === 'upi' && !o.paymentReference) || o.paymentMethod === 'online'),
     upiChecking: unpaid.filter(o => o.paymentMethod === 'upi' && o.paymentReference),
     cod: unpaid.filter(o => o.paymentMethod === 'cod'),
   };
@@ -55,7 +56,13 @@ export default function PendingPaymentsPage() {
   useEffect(() => { load(); }, []);
   if (error) return <div className="box wide"><p className="err" role="alert">{tr(error)}</p></div>;
   if (!data) return <div className="box wide" aria-busy="true"><div className="skeleton cart-skeleton" /></div>;
-  const ordered = (order, method) => { setPaying(''); setMessage(method === 'upi' ? 'Order placed. Scan the QR to pay.' : 'Order placed. Pay when you receive it.'); if (method === 'upi') setQrOrder(order._id); load(); };
+  const ordered = (order, method, paid, problem) => { setPaying(''); setMessage(orderedMessage(method, paid, problem)); if (method === 'upi') setQrOrder(order._id); load(); };
+  const payOrderOnline = async order => {
+    setError(''); setMessage(''); setPaying(order._id);
+    try { const result = await payOnline(order._id); setMessage(result.paid ? 'Payment received. Thank you! Your order is confirmed.' : 'Payment not finished. You can try again any time.'); }
+    catch (e) { setMessage(errMsg(e)); }
+    finally { setPaying(''); load(); }
+  };
   return <div className="box wide pending-page">
     <div className="orders-heading"><div><span className="eyebrow">{tr('YOUR ACCOUNT')}</span><h1>{tr('Pending payments')}</h1></div>
       <button className="secondary" onClick={() => { setError(''); load(); }}><Icon name="refresh" size={16} />{tr('Refresh')}</button></div>
@@ -74,11 +81,13 @@ export default function PendingPaymentsPage() {
         </article>)}
       </section>}
 
-      {data.upiToPay.length > 0 && <section className="pending-group"><h2><Icon name="qr" size={18} />{tr('Waiting for your UPI payment')}</h2>
+      {data.upiToPay.length > 0 && <section className="pending-group"><h2><Icon name="qr" size={18} />{tr('Waiting for your payment')}</h2>
         {data.upiToPay.map(o => <article className="pending-card needs-action" key={o._id}>
           <header><b>{tr('Order')} {shortId(o._id)}</b><span className="pending-amount">{rupees(o.totalAmount)}</span></header>
           <Items items={o.items} />
-          <button type="button" className="btn" onClick={() => setQrOrder(o._id)}><Icon name="qr" size={18} />{tr('Pay with UPI')}</button>
+          {o.paymentMethod === 'online'
+            ? <button type="button" className="btn" disabled={paying === o._id} onClick={() => payOrderOnline(o)}><Icon name="cash" size={18} />{tr(paying === o._id ? 'Opening payment…' : 'Pay online')}</button>
+            : <button type="button" className="btn" onClick={() => setQrOrder(o._id)}><Icon name="qr" size={18} />{tr('Pay with UPI')}</button>}
         </article>)}
       </section>}
 

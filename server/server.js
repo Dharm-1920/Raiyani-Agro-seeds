@@ -12,7 +12,15 @@ const { Message, Enquiry, User, AuthToken, InvoiceDelivery, CounterBill, Counter
 if (!process.env.JWT_SECRET) { console.error('JWT_SECRET missing in .env'); process.exit(1); }
 const app = express();
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' }, contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'], frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'] } } }));
+// Allow exactly the small inline scripts in index.html (e.g. the no-flash theme script) by their SHA-256 hash.
+const inlineScriptHashes = (() => {
+  try {
+    const html = require('fs').readFileSync(require('path').join(__dirname, '../client/dist/index.html'), 'utf8');
+    return [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)]
+      .map(match => `'sha256-${require('crypto').createHash('sha256').update(match[1]).digest('base64')}'`);
+  } catch { return []; }
+})();
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' }, contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'], frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com', 'https://api.razorpay.com', 'https://checkout.razorpay.com'], scriptSrc: ["'self'", 'https://checkout.razorpay.com', ...inlineScriptHashes], connectSrc: ["'self'", 'https://api.razorpay.com', 'https://lumberjack.razorpay.com'] } } }));
 app.use(cors({ origin: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173', credentials: true }));
 const payments = require('./routes/payments');
 app.use('/api/payments', payments.router);

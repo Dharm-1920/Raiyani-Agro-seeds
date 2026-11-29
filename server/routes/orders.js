@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const { configured, checkoutData } = require('../services/payments');
+const razorpay = require('../services/razorpay');
 const { cancelOrder } = require('../services/cancellation');
 const { Order, Product } = require('../models');
 const { protect } = require('../middleware');
@@ -36,8 +37,9 @@ async function placeOrder(req, res, quote = null) {
   const { normalizePhone } = require('../services/identity');
   const invoicePhone = normalizePhone(shipping.phone);
   if (req.body.invoiceWhatsApp && !invoicePhone) return res.status(400).json({ message: 'Enter a valid WhatsApp phone number with country code.' });
-  if (!['cod', 'upi'].includes(paymentMethod)) return res.status(400).json({ message: 'Invalid payment method' });
+  if (!['cod', 'upi', 'online'].includes(paymentMethod)) return res.status(400).json({ message: 'Invalid payment method' });
   if (paymentMethod === 'upi' && !configured()) return res.status(400).json({ message: 'UPI QR payment is not configured. Use Cash on Delivery.' });
+  if (paymentMethod === 'online' && !razorpay.configured()) return res.status(400).json({ message: 'Online payment is not set up. Choose another payment method.' });
   const lines = [];
   for (const it of items) {
     const qty = Math.floor(Number(it.qty));
@@ -63,7 +65,8 @@ async function placeOrder(req, res, quote = null) {
   });
   saved = order;
   if (quote?.onCreated) await quote.onCreated(order);
-  const response = paymentMethod === 'upi' ? await checkoutData(order) : { order };
+  // Online orders get the Razorpay window details; if Razorpay cannot be reached the order is cancelled and stock returned.
+  const response = paymentMethod === 'upi' ? await checkoutData(order) : paymentMethod === 'online' ? { order, razorpay: await razorpay.checkout(order, req.user) } : { order };
   await notices.safely(() => notices.processOrderNotifications(order));
   res.status(201).json(response);
   } catch(e) {
@@ -81,6 +84,25 @@ router.get('/:id/qr', async (req, res) => {
     if(order.paymentStatus==='paid')return res.status(409).json({message:'This order is already paid.'});
     res.json(await checkoutData(order));
   }catch(e){res.status(e.status || 503).json({message:e.status?e.message:'QR could not be generated. Please retry.'});}
+});
+// Open (or reopen) the Razorpay window for an unpaid online order.
+router.get('/:id/razorpay', async (req, res) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id, paymentMethod: 'online' }).catch(() => null);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    if (order.paymentStatus === 'paid') return res.status(409).json({ message: 'This order is already paid.' });
+    if (!['placed', 'confirmed'].includes(order.orderStatus)) return res.status(409).json({ message: 'This order cannot be paid.' });
+    res.json({ order, razorpay: await razorpay.checkout(order, req.user) });
+  } catch (e) { res.status(e.status || 503).json({ message: e.status ? e.message : 'Online payment could not start. Please retry.' }); }
+});
+// The Razorpay window's signed success result: verified here, then the order is marked paid automatically.
+router.post('/:id/razorpay/verify', async (req, res) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id, paymentMethod: 'online' }).catch(() => null);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    const updated = await razorpay.verifyFromBrowser(order, req.body);
+    res.json({ order: updated, message: updated?.paymentStatus === 'paid' ? 'Payment received. Thank you!' : 'Payment is being confirmed.' });
+  } catch (e) { res.status(e.status || 503).json({ message: e.status ? e.message : 'Payment could not be confirmed yet. It will update automatically.' }); }
 });
 router.post('/:id/payment-reference', async (req,res)=>{
   try {
