@@ -32,7 +32,7 @@ function productPicture(button) {
   return rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight ? picture : null;
 }
 
-function animateCartAdd(button, quantity) {
+export function animateCartAdd(button, quantity) {
   if (!button?.animate || prefersReducedMotion()) return;
   button.getAnimations().forEach(animation => animation.cancel());
   button.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)', offset: .3 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.22,.61,.36,1)' });

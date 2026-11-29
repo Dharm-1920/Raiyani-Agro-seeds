@@ -3,18 +3,20 @@
 import { useEffect, useId, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from './context';
+import { useEnquiryCart } from './enquiry.jsx';
 import { tr, useLanguage } from './language.jsx';
 import Icon from './icons';
 
 /** Bottom navigation for phones: the five places shoppers use most, always one tap away. */
 export function MobileDock() {
   const { user } = useAuth();
+  const { count } = useEnquiryCart();
   const location = useLocation();
   useLanguage();
   const items = [
     { to: '/home', icon: 'home', label: 'Home', end: true },
     { to: '/shop', icon: 'grid', label: 'Shop' },
-    { to: '/contact', icon: 'phone', label: 'Contact' },
+    { to: '/cart', icon: 'bag', label: 'Cart', badge: count },
     { to: '/orders', icon: 'receipt', label: 'Orders' },
     user ? { to: '/account', icon: 'user', label: 'Account' } : { to: '/login', icon: 'user', label: 'Sign in', state: { from: location.pathname + location.search } },
   ];

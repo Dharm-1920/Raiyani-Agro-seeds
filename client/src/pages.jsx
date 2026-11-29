@@ -16,6 +16,7 @@ import { NotifyButton } from './notifications.jsx';
 import InvoiceButton, { InvoicePreferences } from './invoice.jsx';
 import { PaymentQR, paymentError, refundText } from './payment.jsx';
 import { QuantityControl } from './purchase.jsx';
+import { EnquiryAdd } from './enquiry.jsx';
 export const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 export function Img({
   p
@@ -30,7 +31,7 @@ function Card({
   return <div className="card">
       <Link to={`/product/${p._id}`}><div className="product-image"><Img p={p} />{p.stock > 0 && <span className={'fx-stock' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</span>}</div><h3>{productText(p)}</h3></Link>
       <p className="muted"><span className="category-label">{productText(p, "category")}</span>{unitText(p) && <> · {unitText(p)}</>}</p>
-      {p.stock > 0 ? <AskPrice p={p} /> : <NotifyButton product={p} />}
+      {p.stock > 0 ? <EnquiryAdd key={p._id} product={p} compact /> : <NotifyButton product={p} />}
     </div>;
 }
 // The shop is enquiry-only: prices are not shown online, customers ask for the price on WhatsApp.
@@ -185,7 +186,7 @@ export function Product() {
   return <><div className="breadcrumbs"><Link to="/shop">{tr("Shop")}</Link><span>/</span><span>{productText(p, "category")}</span><span>/</span><span>{productText(p)}</span></div><div className="detail"><Img p={p} />
       <div><h1>{productText(p)}</h1><p className="muted">{productText(p, "category")}{unitText(p) && <> · {unitText(p)}</>}</p>
 <p>{productText(p, "description")}</p>
-        {p.stock > 0 ? <p className={'stock-status' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</p> : <NotifyButton product={p} />}<div className="product-perks"><span><Icon name="pin" size={18} />{tr(" Your local Gondal shop")}</span></div><AskPrice p={p} /></div></div><RelatedProducts product={p} /></>;
+        {p.stock > 0 ? <><p className={'stock-status' + (p.stock <= 5 ? ' low' : '')}>{tr(p.stock <= 5 ? 'Only a few left' : 'In stock')}</p><EnquiryAdd key={p._id} product={p} /></> : <NotifyButton product={p} />}<div className="product-perks"><span><Icon name="pin" size={18} />{tr(" Your local Gondal shop")}</span></div><AskPrice p={p} /></div></div><RelatedProducts product={p} /></>;
 }
 function WhatsAppMark() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>;

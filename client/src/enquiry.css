@@ -1,0 +1,8 @@
+/* Enquiry cart (/cart): product list plus a "Send enquiry on WhatsApp" panel. */
+.enquiry-cart-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.enquiry-cart-actions .cart-continue{margin:0}
+.cart-summary .enquiry-field{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;font-size:12px;color:#5f6d55}
+.cart-summary .enquiry-field input{margin:0;width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe5d6;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#24382b}
+.cart-summary .enquiry-field input:focus{outline:none;border-color:#719367;box-shadow:0 0 0 3px #71936726}
+.cart-summary .enquiry-send{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;background:#1f7a45;border-color:#1f7a45;color:#fff;text-align:center}
+.cart-summary .enquiry-send:hover{background:#18653a;border-color:#18653a}

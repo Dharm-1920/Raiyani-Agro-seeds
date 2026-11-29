@@ -6,7 +6,8 @@ import { SHOP } from './config';
 import { Home, Shop, Product, MyOrders, Contact, Account } from './pages';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { MobileDock } from './shop-ui.jsx';
-import { ScrollReveal, ScrollProgress, BackToTop, useSmartHeader, useRipple, useCoverParallax } from './interactions.jsx';
+import { EnquiryCartPage, useEnquiryCart } from './enquiry.jsx';
+import { ScrollReveal, ScrollProgress, BackToTop, CartToast, useSmartHeader, useRipple, useCoverParallax } from './interactions.jsx';
 // Admin, counter billing and bookkeeping load only when an administrator opens them.
 const Admin = lazy(() => import('./admin'));
 const AdminLogin = lazy(() => import('./admin').then(module => ({ default: module.AdminLogin })));
@@ -44,6 +45,7 @@ export default function App() {
       user,
       ready
     } = useAuth(),
+    { count } = useEnquiryCart(),
     {
       error: cartError,
       retry: retryCart
@@ -123,8 +125,8 @@ export default function App() {
           <Route path="/" element={<Welcome />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<Product />} />
-          {/* The shop is enquiry-only (no prices online), so the cart and checkout lead back to the shop. */}
-          <Route path="/cart" element={<Navigate to="/shop" replace />} />
+          {/* The shop is enquiry-only (no prices online): the cart is an enquiry list sent on WhatsApp, and there is no checkout. */}
+          <Route path="/cart" element={<EnquiryCartPage />} />
           <Route path="/checkout" element={<Navigate to="/shop" replace />} />
           <Route path="/orders" element={<Guard><MyOrders /></Guard>} />
           <Route path="/notifications" element={<Guard><NotificationsPage /></Guard>} />
@@ -150,8 +152,12 @@ export default function App() {
           <Route path="*" element={<p className="center">{tr("Page not found. ")}<Link to="/">{tr("Go home")}</Link></p>} />
         </Routes>
       </main>
+      {showStore && count > 0 && loc.pathname !== '/cart' && <Link to="/cart" className="floating-cart" aria-label={`${tr('Your cart')} (${count})`}>
+        <Icon name="bag" size={26} /><span className="floating-cart-count" key={count} aria-hidden="true">{count > 99 ? '99+' : tr(count)}</span>
+      </Link>}
       {showDock && <MobileDock />}
       {showStore && <BackToTop />}
+      {showStore && <CartToast />}
       {tr(showStore && <footer className="foot"><div className="footer-inner"><div><Link to="/" className="footer-brand"><Brand /></Link><p>{tr("Quality seeds and farm essentials.")}<br />{tr("For every season. For every farmer.")}</p></div><div><h4>{tr("Explore")}</h4><Link to="/about">{tr("About us")}</Link><Link to="/our-story">{tr("Our story")}</Link><Link to="/our-team">{tr("Our team")}</Link><Link to="/blog">{tr("Blog")}</Link><Link to="/welcome">{tr("Welcome to RAS")}</Link><Link to="/shop">{tr("All products")}</Link><Link to="/shop?category=Seeds">{tr("Seeds")}</Link><Link to="/shop?category=Fertilizers">{tr("Fertilizers")}</Link></div><div><h4>{tr("Here to help")}</h4><Link to="/contact">{tr("Contact us")}</Link><Link to="/orders">{tr("Your orders")}</Link><a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer">{tr("WhatsApp us ↗")}</a><a href={SHOP.mapsUrl} target="_blank" rel="noreferrer">{tr("Visit our shop \u2197")}</a></div><div><h4>{tr("Find us")}</h4><ShopDetails /><span className="footer-note">{tr("A little care. A better harvest.")}</span></div></div><div className="footer-bottom">© {tr(new Date().getFullYear())} {tr(SHOP.name)}<span>{tr("Made for the people who grow.")}</span></div></footer>)}
     </>;
 }
