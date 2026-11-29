@@ -268,7 +268,7 @@ function Products() {
       setBusy(false);
     }
   };
-  const categoryOptions = [...new Set(['Seeds', 'Fertilizers', 'Micronutrient Fertilizers', 'Pesticides', 'Fungicides', 'Herbicides', 'Tools', ...(resource.data.categories || []), ...resource.data.items.map(p => p.category)].filter(Boolean))];
+  const categoryOptions = [...new Set(['Seeds', 'Fertilizers', 'Micronutrient Fertilizers', 'Pesticides', 'Fungicides', 'Herbicides', 'Seed Protectant', 'Organic', 'Tools', ...(resource.data.categories || []), ...resource.data.items.map(p => p.category)].filter(Boolean))];
   const changeCategory = value => setForm(current => ({ ...current, category: value, categoryGu: '' }));
   const categoryField = <CategoryPicker key={editId || 'new'} value={form.category} options={categoryOptions} onChange={changeCategory} disabled={busy} />;
   const views = {

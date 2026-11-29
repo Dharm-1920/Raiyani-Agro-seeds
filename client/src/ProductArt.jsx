@@ -1,4 +1,4 @@
-const kinds = { 'Micronutrient Fertilizers': 'Fertilizers', Fungicides: 'Pesticides', Herbicides: 'Pesticides' };
+const kinds = { 'Micronutrient Fertilizers': 'Fertilizers', Organic: 'Fertilizers', Fungicides: 'Pesticides', Herbicides: 'Pesticides', 'Seed Protectant': 'Pesticides' };
 export default function ProductArt({ category: original = 'Seeds' }) {
   const category = kinds[original] || original;
   const leaf = <g stroke="#4b7554" strokeWidth="2.5" fill="#b3c29a"><path d="M119 141c-25-34-43-16-31 0 7 9 20 11 31 0Z"/><path d="M119 143c24-35 45-20 32-2-6 9-20 14-32 2Z"/><path d="M119 171v-35"/></g>;
