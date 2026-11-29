@@ -1,0 +1,15 @@
+.photo-picker{margin:4px 0 0}
+.upload-area.photo-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:22px;text-align:center;cursor:pointer;color:#476a42;transition:background .15s,border-color .15s,transform .15s}
+.upload-area.photo-drop>svg{margin:0}
+.upload-area.photo-drop strong{font-size:14px;font-weight:600;color:#2f5137}
+.upload-area.photo-drop small{margin:0;max-width:420px;line-height:1.6}
+.upload-area.photo-drop:hover,.upload-area.photo-drop:focus-visible{background:#eef3e4;border-color:#9ab38d;outline:none}
+.upload-area.photo-drop.is-dragging{background:#e4efd9;border:2px dashed #5f8a52;transform:scale(1.01)}
+.upload-area.photo-drop[aria-disabled=true]{opacity:.6;cursor:default}
+.photo-picker-status{display:block;min-height:18px;margin-top:6px;font-size:12px;color:#4a713d}
+.photo-picker-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.photo-picker-list figure{position:relative;margin:0;width:88px;height:88px;border:1px solid #dfe6d7;border-radius:10px;overflow:hidden;background:#fff}
+.photo-picker-list img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-picker-list button{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;cursor:pointer}
+.photo-picker-list button:hover{background:#b3261e}
+@media(prefers-reduced-motion:reduce){.upload-area.photo-drop{transition:none}}
