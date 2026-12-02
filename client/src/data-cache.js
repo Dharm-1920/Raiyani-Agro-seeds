@@ -1,12 +1,13 @@
 // Small "stale-while-revalidate" cache for public data (product lists, categories, blog posts).
-// A page that was seen before shows instantly from memory/sessionStorage, then quietly refreshes.
+// A page that was seen before shows instantly from memory/sessionStorage, then quietly refreshes
+// (anything older than 10 seconds is re-checked, so new blog posts and prices appear straight away).
 // Identical requests made at the same time share one network call.
 import { useEffect, useRef, useState } from 'react';
 import api from './api';
 
 const memory = new Map(); // key -> { at, data }
 const inflight = new Map(); // key -> Promise
-const FRESH_MS = 60000, STORE_PREFIX = 'ras-cache:';
+const FRESH_MS = 10000, STORE_PREFIX = 'ras-cache:';
 const keyOf = (url, params) => url + (params ? '?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)).toString() : '');
 function stored(key) {
   if (memory.has(key)) return memory.get(key);

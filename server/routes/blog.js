@@ -21,7 +21,8 @@ publicRouter.get('/', async (req, res) => {
     if (CROP_KEYS.includes(crop)) q.crops = crop;
     const limit = Math.min(Math.max(+req.query.limit || 24, 1), 50);
     const items = await BlogPost.find(q).select(LIST_FIELDS).sort({ publishedAt: -1 }).limit(limit).lean();
-    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+    // Always check with the server (a just-published post must appear at once); unchanged data returns a tiny 304.
+    res.set('Cache-Control', 'no-cache');
     res.json({ items });
   } catch { res.status(503).json({ message: 'Blog posts could not be loaded. Please try again shortly.' }); }
 });
@@ -31,7 +32,8 @@ publicRouter.get('/:slug', async (req, res) => {
     if (!post) return res.status(404).json({ message: 'Post not found' });
     // Related products come in the same response so a slow phone makes one request, not two.
     const related = await require('./products').productsForCrops(post.crops, 4).catch(() => []);
-    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+    // Always check with the server (a just-published post must appear at once); unchanged data returns a tiny 304.
+    res.set('Cache-Control', 'no-cache');
     res.json({ post, related });
   } catch { res.status(503).json({ message: 'This post could not be loaded. Please try again shortly.' }); }
 });

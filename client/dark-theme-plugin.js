@@ -10,6 +10,14 @@ const HAS_COLOR = new RegExp(COLOR.source);
 const DARK = ':root[data-theme="dark"]';
 const SURFACE_HUE = 145, SURFACE_SAT = 0.09;
 const ALREADY_DARK = /\.(auth-|customer-auth|admin-login|cover-|welcome-cover)/;
+// Within those pages only the photo areas are dark. These cream panels need a dark version like any other page:
+// the admin sign-in form, and the welcome page's app banner, "heart of RAS" section and footer.
+const DARK_PHOTO_AREA = /\.(cover-(scene|header|copy|actions|bottom|enter|eyebrow|family-note|landscape)|admin-login-perks|auth-|customer-auth|welcome-cover)\b|\.admin-login\s*>?\s*aside/;
+const LIGHT_PANEL = /\.(admin-login-form|cover-(page|app-banner|discover|discover-heading|footer|main))\b/;
+const skipDark = selector => selector.split(',').every(part => DARK_PHOTO_AREA.test(part) || (ALREADY_DARK.test(part) && !LIGHT_PANEL.test(part)));
+// Brand green used as a fill in dark mode (buttons, selected chips): deep enough for white text, bright enough to see.
+// Harvest-gold fills (var(--gold)) keep their gold and their dark text.
+const BRAND_VAR = /var\(--(gd|gold|g)\)/g, HAS_BRAND_VAR = /var\(--(gd|gold|g)\)/, DARK_FILLS = { g: '#2f6b48', gd: '#285c3e', gold: '#e3a336' };
 
 function parse(token) {
   if (token === 'white') return [255, 255, 255, 1];
@@ -92,20 +100,26 @@ export default function darkTheme() {
         if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
         if (rule.selector.includes('data-theme')) return;
         // The sign-in pages and the welcome cover are already dark designs; they stay exactly as they are.
-        if (ALREADY_DARK.test(rule.selector)) return;
+        if (skipDark(rule.selector)) return;
         const decls = rule.nodes.filter(node => node.type === 'decl' && PROPS.test(node.prop));
         // Every rule touching a colour-related property gets a dark copy (even "background:none" or "border:0"),
         // so the dark copies override each other in exactly the same order as the light rules do.
         if (!decls.length) return;
+        // The brand green variables (--g, --gd) are light in dark mode because text uses them. When a rule paints a
+        // BACKGROUND with them (most buttons), use a fixed dark-mode brand green instead, or the light button text
+        // on a light-mint fill becomes invisible.
+        const isBg = decl => /^background(-color)?$/.test(decl.prop);
+        const brandVar = decl => isBg(decl) && HAS_BRAND_VAR.test(decl.value);
         // A rule that paints a solid brand background (e.g. a deep green button) keeps its own text colour.
-        const brandFill = decls.some(decl => /^background(-color)?$/.test(decl.prop) && (decl.value.match(COLOR) || []).some(token => {
+        const brandFill = decls.some(brandVar) || decls.some(decl => isBg(decl) && (decl.value.match(COLOR) || []).some(token => {
           const c = parse(token); if (!c || c[3] < 0.95) return false; const [, s, l] = toHsl(c[0], c[1], c[2]); return isBrand(s, l);
         }));
         const copy = rule.clone({ selector: darkSelector(rule.selector), nodes: [] });
         for (const decl of decls) {
           let role = roleOf(decl.prop, decl.value);
           if (brandFill && role === 'text') role = 'keep';
-          copy.append(decl.clone({ value: HAS_COLOR.test(decl.value) ? decl.value.replace(COLOR, token => mapColor(token, role)) : decl.value }));
+          const value = brandVar(decl) ? decl.value.replace(BRAND_VAR, (_, name) => DARK_FILLS[name]) : decl.value;
+          copy.append(decl.clone({ value: HAS_COLOR.test(value) && !brandVar(decl) ? value.replace(COLOR, token => mapColor(token, role)) : value }));
         }
         rule.after(copy);
       });

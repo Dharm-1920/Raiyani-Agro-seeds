@@ -23,9 +23,9 @@ const publicView = (product, admin) => {
   delete p.cancellationRestocks;
   return p;
 };
-// Browsers may reuse a product list for a short while (instant back/forward, fewer requests on slow 3G).
+// Browsers always re-check (price and stock changes show at once); an unchanged list returns a tiny 304.
 // "private" keeps shared caches from mixing an administrator's view (with prices) with the public one.
-const cacheFor = (res, admin) => res.set({ 'Cache-Control': admin ? 'private, no-store' : 'private, max-age=30, stale-while-revalidate=300', Vary: 'Cookie' });
+const cacheFor = (res, admin) => res.set({ 'Cache-Control': admin ? 'private, no-store' : 'private, no-cache', Vary: 'Cookie' });
 
 // Filter options for the shop (brands, pack sizes, crops, categories). Rebuilt at most once a minute or after a change.
 let facetCache = null;

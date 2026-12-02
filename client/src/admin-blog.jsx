@@ -12,7 +12,8 @@ import { clearCache } from './data-cache.js';
 import './admin-blog.css';
 
 const blank = { title: '', titleGu: '', slug: '', excerpt: '', excerptGu: '', content: '', contentGu: '', coverImage: '', category: 'crop-guide', crops: [], status: 'draft', publishedAt: '' };
-const dateInput = value => value ? new Date(value).toISOString().slice(0, 10) : '';
+// The publish date as the shop's own calendar day (India time), not UTC.
+const dateInput = value => { if (!value) return ''; const d = new Date(value); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export default function AdminBlog() {
   const { language } = useLanguage();
