@@ -22,6 +22,10 @@ const inlineScriptHashes = (() => {
 })();
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' }, contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'], frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com', 'https://api.razorpay.com', 'https://checkout.razorpay.com'], scriptSrc: ["'self'", 'https://checkout.razorpay.com', ...inlineScriptHashes], connectSrc: ["'self'", 'https://api.razorpay.com', 'https://lumberjack.razorpay.com'] } } }));
 app.use(cors({ origin: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173', credentials: true }));
+// gzip text responses (JS, CSS, HTML, JSON). Farmers on slow 3G download about 4x fewer bytes.
+app.use(require('compression')());
+// Tiny wake-up check for keep-alive pings (UptimeRobot) and the "server is waking up" banner. Never touches the database.
+app.get('/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, db: mongoose.connection.readyState === 1, uptime: Math.round(process.uptime()) }); });
 const payments = require('./routes/payments');
 app.use('/api/payments', payments.router);
 // Meta signatures must be checked against the unmodified raw body.
@@ -35,8 +39,12 @@ if (process.env.UPLOAD_STORAGE === 'mongodb') app.use('/uploads', require('./rou
 app.use('/uploads', express.static(require('./upload-directory')));
 app.use('/uploads', (req, res) => res.sendStatus(404));
 app.get('/api/health', (req, res) => res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({ ok: mongoose.connection.readyState === 1 }));
-app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 50 }), require('./routes/auth'));
+// The limit slows down password guessing. The read-only "who am I" check runs on every page load (and many
+// farmers share one mobile-network IP), so it is not counted; otherwise signed-in customers appeared signed out.
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 50, skip: req => req.method === 'GET' && req.path === '/me' }), require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
+app.use('/api/blog', require('./routes/blog').publicRouter);
+app.use('/api/admin/blog', require('./routes/blog').adminRouter);
 app.use('/api/account', require('./routes/account'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/enquiries', require('./routes/enquiries'));
@@ -61,10 +69,15 @@ app.post('/api/contact', require('./middleware').protect, rateLimit({ windowMs: 
   await Message.create({ user: req.user._id, name, message, ...(email ? { email } : { phone }) }); res.status(201).json({ ok: true });
 });
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
-if (process.env.SERVE_CLIENT === 'true') app.use(require('./frontend')());
+// Sitemap with one entry per published blog post (falls back to the static list if the database is unavailable).
+app.get('/sitemap.xml', require('./routes/blog').sitemap);
+if (process.env.SERVE_CLIENT === 'true') app.use(require('./frontend')(undefined, { meta: require('./routes/blog').pageMeta }));
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err, req, res, next) => { console.error(err); res.status(err.status || 500).json({ message: err.message || 'Server error' }); });
 process.on('unhandledRejection', (e) => console.error(e));
+// Start answering straight away (shop pages, /health) while the database connects. On a Render cold start this
+// lets the page and the "waking up" message appear sooner; API calls simply wait for the connection.
+app.listen(process.env.PORT || 5000, () => console.log('API on port ' + (process.env.PORT || 5000)));
 mongoose.connect(process.env.MONGO_URI).then(async () => {
   await Promise.all([User.init(), AuthToken.init(), InvoiceDelivery.init(), CounterBill.init(), CounterCustomer.init(), Expense.init(), JournalEntry.init(), PaymentReminder.init(), RestockDelivery.init(), WhatsAppPreference.init(), StockSubscription.init(), DeviceToken.init()]);
   require('./services/notifications').startNotificationWorker();
@@ -78,5 +91,8 @@ mongoose.connect(process.env.MONGO_URI).then(async () => {
   require('./services/catalogue-import').importOnce()
     .then(added => { if (added) console.log(`Product list added: ${added.length} products.`); })
     .catch(e => console.error('Product list import will retry on the next start:', e.message));
-  app.listen(process.env.PORT || 5000, () => console.log('API on port ' + (process.env.PORT || 5000)));
+  // Starter farmer blog posts are added once, as drafts, for the shop to review before publishing.
+  require('./services/blog-seed').seedOnce()
+    .then(added => { if (added) console.log(`Blog drafts added: ${added}.`); })
+    .catch(e => console.error('Blog drafts will be added on the next start:', e.message));
 }).catch((e) => { console.error('Mongo connection failed', e.message); process.exit(1); });

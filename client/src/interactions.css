@@ -13,7 +13,7 @@ html[data-fx].reveal-on .reveal.is-revealed{opacity:1;transform:none}
 
 /* ---------- Scrolling: header tucks away going down, returns going up ---------- */
 html[data-fx] header.nav{position:sticky;top:0;z-index:55;transition:transform .38s cubic-bezier(.2,.7,.2,1),box-shadow .3s,background-color .3s}
-html[data-fx] header.nav.is-scrolled{background:#f7f5edf2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px #1c37271a}
+html[data-fx] header.nav.is-scrolled{background:#f7f5ed;box-shadow:0 10px 30px #1c37271a}
 html[data-fx] header.nav.is-hidden{transform:translateY(-105%)}
 
 /* ---------- Scrolling: back to top ---------- */

@@ -1,11 +1,16 @@
 import AdminTable from './admin-table';
 import CategoryPicker from './category-picker.jsx';
-import ProductFields from './product-fields.jsx';
+import ProductFields, { productFormError } from './product-fields.jsx';
 import PhotoPicker from './photo-picker.jsx';
 import AdminEnquiries from './admin-enquiries.jsx';
 import CatalogueImport from './catalogue-import.jsx';
 import { tr, productText } from "./language.jsx";
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ListSkeleton } from './skeletons.jsx';
+import { clearCache } from './data-cache.js';
+// Admin translations live with the admin bundle; customers never download them.
+import './admin-translations.js';
+const AdminBlog = lazy(() => import('./admin-blog.jsx'));
 import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import api, { errMsg } from './api';
 import { rs } from './pages';
@@ -22,27 +27,7 @@ import './admin.css';
 import './admin-tools.css';
 import { NotificationBell, useNotifications } from './notifications.jsx';
 const STATUSES = ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled'];
-// Photos of any size are resized in the browser (max 1600px, JPEG) so they always fit the server's 2MB per-photo storage.
-const PHOTO_LIMIT = 2 * 1024 * 1024;
-async function shrinkPhoto(file) {
-  if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= PHOTO_LIMIT) return file;
-  let image;
-  try { image = await createImageBitmap(file); }
-  catch { throw new Error(`"${file.name}" could not be opened as a photo. Try a JPG or PNG picture.`); }
-  for (const [side, quality] of [[1600, 0.85], [1280, 0.8], [1024, 0.75], [800, 0.7]]) {
-    const scale = Math.min(1, side / Math.max(image.width, image.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
-    const context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (blob && blob.size <= PHOTO_LIMIT) return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' });
-  }
-  throw new Error(`"${file.name}" is too large to upload. Try a smaller photo.`);
-}
+import { shrinkPhoto } from './photo-tools.js';
 const empty = {
   name: '',
   category: 'Seeds',
@@ -50,8 +35,16 @@ const empty = {
   stock: '',
   nameGu: '',
   categoryGu: '',
-  unitGu: ''
+  unitGu: '',
+  brand: '',
+  packSize: '',
+  price: '',
+  mrp: '',
+  priceVisible: false,
+  crops: []
 };
+// Turns a saved product into form values (older products have no price, pack size, brand or crops).
+const formFrom = p => ({ ...Object.fromEntries(Object.keys(empty).map(k => [k, p[k] ?? empty[k]])), price: p.price > 0 ? String(p.price) : '', mrp: p.mrp > 0 ? String(p.mrp) : '', priceVisible: Boolean(p.priceVisible), crops: Array.isArray(p.crops) ? p.crops : [] });
 function useData(url, initial) {
   const [data, setData] = useState(initial),
     [loading, setLoading] = useState(true),
@@ -102,7 +95,7 @@ function State({
   resource,
   children
 }) {
-  if (resource.loading) return <p className="admin-empty" role="status">{tr("Loading your shop data\u2026")}</p>;
+  if (resource.loading) return <div role="status" aria-label={tr("Loading your shop data\u2026")}><ListSkeleton rows={5} /></div>;
   if (resource.error) return <div className="admin-empty" role="alert"><p>{tr(resource.error)}</p><button onClick={resource.load}>{tr("Try again")}</button></div>;
   return children;
 }
@@ -210,15 +203,18 @@ function Products() {
     e.preventDefault();
     setError('');
     setNotice('');
+    const problem = productFormError(form);
+    if (problem) return setError(problem);
     setBusy(true);
     const fd = new FormData();
-    Object.entries(form).forEach(([key, value]) => fd.append(key, value));
+    Object.entries(form).forEach(([key, value]) => fd.append(key, key === 'crops' ? JSON.stringify(value || []) : value));
     // New photos are added to the photos that were kept, instead of replacing them all.
     if (editId) fd.append('keepImages', JSON.stringify(keptImages));
     try {
       for (const file of files) fd.append('images', await shrinkPhoto(file));
       editId ? await api.put('/products/' + editId, fd) : await api.post('/products', fd);
       setNotice(editId ? 'Product updated.' : 'Product added to your shop.');
+      clearCache('/products');
       reset();
       await resource.load();
     } catch (e) {
@@ -229,7 +225,7 @@ function Products() {
   };
   const edit = p => {
     setEditId(p._id);
-    setForm(Object.fromEntries(Object.keys(empty).map(k => [k, p[k] ?? empty[k]])));
+    setForm(formFrom(p));
     setFiles([]);
     setKeptImages((p.images || []).filter(Boolean));
     formRef.current?.reset();
@@ -279,10 +275,26 @@ function Products() {
     hidden: p => !p.isActive,
     nophoto: p => !p.images?.length
   };
-  const list = resource.data.items.filter(views[show]).filter(p => `${p.name} ${p.nameGu || ""} ${p.category} ${p.categoryGu || ""}`.toLowerCase().includes(search.toLowerCase()));
-  const viewChips = [['all', 'All products'], ['low', 'Low stock'], ['out', 'Out of stock'], ['nophoto', 'No photo'], ['hidden', 'Hidden']].map(([key, label]) => [key, label, resource.data.items.filter(views[key]).length]);
-  return <><CatalogueImport onDone={() => resource.load()} /><form ref={formRef} className="admin-panel product-editor" onSubmit={save}><div className="admin-section-title"><h3>{tr(editId ? 'Edit product' : 'Add a product')}</h3><span className="mini-badge">{tr("Inventory")}</span></div><fieldset disabled={busy}><ProductFields form={form} setForm={setForm} categoryField={categoryField} /><PhotoPicker files={files} setFiles={setFiles} disabled={busy} editing={Boolean(editId)} existing={keptImages} setExisting={setKeptImages} /><div className="editor-actions"><button>{tr(busy ? 'Saving…' : editId ? 'Save changes' : 'Add product')}</button>{tr(editId && <button type="button" className="secondary" onClick={reset}>{tr("Cancel edit")}</button>)}</div></fieldset></form>{tr(error && <p className="err" role="alert">{tr(error)}</p>)}{tr(notice && <p className="ok" role="status">{tr(notice)}</p>)}<section className="admin-panel"><div className="admin-section-title"><h3>{tr("Product catalogue ")}<span className="mini-badge">{tr(resource.data.items.length)}</span></h3><input aria-label={tr("Search inventory")} placeholder={tr("Search inventory…")} value={search} onChange={e => setSearch(e.target.value)} /></div><div className="admin-chips" role="group" aria-label={tr("Filter products")}>{viewChips.map(([key, label, n]) => <button type="button" key={key} aria-pressed={show === key} className={key !== 'all' && key !== 'hidden' && n > 0 ? 'needs-work' : ''} onClick={() => setShow(key)}>{tr(label)}<span>{n}</span></button>)}</div><State resource={resource}>{tr(list.length ? <AdminTable label="Product catalogue" mobileCards numericColumns={[1]} minWidth={620}><thead><tr><th>{tr("Product")}</th><th>{tr("Stock")}</th><th>{tr("Visibility")}</th><th>{tr("Actions")}</th></tr></thead><tbody>{tr(list.map(p => <tr key={p._id}><td><div className="admin-product-cell">{p.images?.[0] ? <img className="admin-product-thumb" src={p.images[0]} alt="" loading="lazy" /> : <span className="admin-product-thumb is-empty" title={tr("No photo yet")}><Icon name="leaf" size={18} /></span>}<div><b>{productText(p)}</b><small>{productText(p, "category")}{!p.images?.length && <> · <span className="admin-no-photo">{tr("No photo")}</span></>}</small></div></div></td><td><span className="stock-stepper"><button type="button" aria-label={tr("Remove one from stock")} disabled={busy || stockBusy === p._id || p.stock <= 0} onClick={() => adjust(p, -1)}>−</button><b className={p.stock <= 5 ? 'low-stock' : ''} aria-live="polite">{p.stock}</b><button type="button" aria-label={tr("Add one to stock")} disabled={busy || stockBusy === p._id} onClick={() => adjust(p, 1)}>+</button></span><button type="button" className="link stock-add" disabled={busy || stockBusy === p._id} onClick={() => addStock(p)}>{tr("Add stock…")}</button></td><td><span className={'tag ' + (p.isActive ? 'delivered' : 'cancelled')}>{tr(p.isActive ? 'Live' : 'Hidden')}</span></td><td><button className="link" disabled={busy} onClick={() => edit(p)}>{tr("Edit")}</button><button className="link" disabled={busy} onClick={() => toggle(p)}>{tr(p.isActive ? 'Hide' : 'Show')}</button><button className="link danger" disabled={busy} onClick={() => remove(p)}>{tr("Remove")}</button></td></tr>))}</tbody></AdminTable> : <Empty>{show === 'all' ? 'No products match your search. Add your first product above.' : 'No products in this list.'}</Empty>)}</State><p className="muted">{tr("Showing up to 100 products. Hide keeps a product in your inventory for later. Remove takes it out of the catalogue and shop while preserving existing orders.")}</p></section></>;
+  const items = resource.data.items;
+  const list = useMemo(() => items.filter(views[show]).filter(p => `${p.name} ${p.nameGu || ""} ${p.category} ${p.categoryGu || ""} ${p.brand || ""}`.toLowerCase().includes(search.toLowerCase())), [items, show, search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const viewChips = useMemo(() => [['all', 'All products'], ['low', 'Low stock'], ['out', 'Out of stock'], ['nophoto', 'No photo'], ['hidden', 'Hidden']].map(([key, label]) => [key, label, items.filter(views[key]).length]), [items]); // eslint-disable-line react-hooks/exhaustive-deps
+  const brands = useMemo(() => [...new Set(items.map(p => p.brand).filter(Boolean))].sort(), [items]);
+  // Stable action handlers, so the (memoised) table does not redraw on every keystroke in the form above.
+  const actions = useRef({});
+  actions.current = { adjust, addStock, edit, toggle, remove };
+  const act = useCallback((name, p, value) => actions.current[name](p, value), []);
+  return <><CatalogueImport onDone={() => resource.load()} /><form ref={formRef} className="admin-panel product-editor" onSubmit={save}><div className="admin-section-title"><h3>{tr(editId ? 'Edit product' : 'Add a product')}</h3><span className="mini-badge">{tr("Inventory")}</span></div><fieldset disabled={busy}><ProductFields form={form} setForm={setForm} categoryField={categoryField} brands={brands} /><PhotoPicker files={files} setFiles={setFiles} disabled={busy} editing={Boolean(editId)} existing={keptImages} setExisting={setKeptImages} /><div className="editor-actions"><button>{tr(busy ? 'Saving…' : editId ? 'Save changes' : 'Add product')}</button>{tr(editId && <button type="button" className="secondary" onClick={reset}>{tr("Cancel edit")}</button>)}</div></fieldset></form>{tr(error && <p className="err" role="alert">{tr(error)}</p>)}{tr(notice && <p className="ok" role="status">{tr(notice)}</p>)}<section className="admin-panel"><div className="admin-section-title"><h3>{tr("Product catalogue ")}<span className="mini-badge">{tr(resource.data.items.length)}</span></h3><input aria-label={tr("Search inventory")} placeholder={tr("Search inventory…")} value={search} onChange={e => setSearch(e.target.value)} /></div><div className="admin-chips" role="group" aria-label={tr("Filter products")}>{viewChips.map(([key, label, n]) => <button type="button" key={key} aria-pressed={show === key} className={key !== 'all' && key !== 'hidden' && n > 0 ? 'needs-work' : ''} onClick={() => setShow(key)}>{tr(label)}<span>{n}</span></button>)}</div><State resource={resource}><CatalogueTable list={list} busy={busy} stockBusy={stockBusy} act={act} show={show} /></State><p className="muted">{tr("Showing up to 100 products. Hide keeps a product in your inventory for later. Remove takes it out of the catalogue and shop while preserving existing orders.")}</p></section></>;
 }
+// The product list. Memoised: it redraws only when the products, filters or busy state change.
+const CatalogueTable = memo(function CatalogueTable({ list, busy, stockBusy, act, show }) {
+  if (!list.length) return <Empty>{show === 'all' ? 'No products match your search. Add your first product above.' : 'No products in this list.'}</Empty>;
+  return <AdminTable label="Product catalogue" mobileCards numericColumns={[1]} minWidth={620}><thead><tr><th>{tr("Product")}</th><th>{tr("Stock")}</th><th>{tr("Visibility")}</th><th>{tr("Actions")}</th></tr></thead><tbody>{list.map(p => <tr key={p._id}>
+    <td><div className="admin-product-cell">{p.images?.[0] ? <img className="admin-product-thumb" src={p.images[0]} alt="" width="48" height="48" loading="lazy" decoding="async" /> : <span className="admin-product-thumb is-empty" title={tr("No photo yet")}><Icon name="leaf" size={18} /></span>}<div><b>{productText(p)}</b><small>{productText(p, "category")}{p.packSize && <> · {p.packSize}</>}{p.brand && <> · {p.brand}</>}{!p.images?.length && <> · <span className="admin-no-photo">{tr("No photo")}</span></>}</small><small className={p.priceVisible && p.price > 0 ? 'admin-price-online' : 'admin-price-hidden'}>{p.price > 0 ? rs(p.price) : tr('No price')} · {tr(p.priceVisible && p.price > 0 ? 'Shown online' : 'Price on request')}</small></div></div></td>
+    <td><span className="stock-stepper"><button type="button" aria-label={tr("Remove one from stock")} disabled={busy || stockBusy === p._id || p.stock <= 0} onClick={() => act('adjust', p, -1)}>−</button><b className={p.stock <= 5 ? 'low-stock' : ''} aria-live="polite">{p.stock}</b><button type="button" aria-label={tr("Add one to stock")} disabled={busy || stockBusy === p._id} onClick={() => act('adjust', p, 1)}>+</button></span><button type="button" className="link stock-add" disabled={busy || stockBusy === p._id} onClick={() => act('addStock', p)}>{tr("Add stock…")}</button></td>
+    <td><span className={'tag ' + (p.isActive ? 'delivered' : 'cancelled')}>{tr(p.isActive ? 'Live' : 'Hidden')}</span></td>
+    <td><button className="link" disabled={busy} onClick={() => act('edit', p)}>{tr("Edit")}</button><button className="link" disabled={busy} onClick={() => act('toggle', p)}>{tr(p.isActive ? 'Hide' : 'Show')}</button><button className="link danger" disabled={busy} onClick={() => act('remove', p)}>{tr("Remove")}</button></td>
+  </tr>)}</tbody></AdminTable>;
+});
 const ORDER_NEEDS = ['payment', 'pack', 'refund'];
 function Orders() {
   const notifications = useNotifications();
@@ -437,7 +449,8 @@ const TABS = {
   Users,
   Messages,
   Accounts,
-  'Counter customers': CounterCustomers
+  'Counter customers': CounterCustomers,
+  Blog: () => <Suspense fallback={<ListSkeleton rows={4} />}><AdminBlog /></Suspense>
 };
 // Shown names (the keys stay the same so old links like ?tab=Users keep working).
 const tabLabels = { Users: 'Customers' };
@@ -449,7 +462,8 @@ const icons = {
   Accounts: 'cash',
   'Counter customers': 'user',
   Users: 'user',
-  Messages: 'mail'
+  Messages: 'mail',
+  Blog: 'spark'
 };
 const descriptions = {
   Dashboard: 'A clear view of your shop, from stock to sales.',
@@ -459,7 +473,8 @@ const descriptions = {
   Accounts: 'Sales, purchases, expenses, ledgers and final accounts in one place.',
   'Counter customers': 'Saved customer details and individual customer statements.',
   Users: 'Manage customer accounts and store access.',
-  Messages: 'Keep in touch with the people who grow with you.'
+  Messages: 'Keep in touch with the people who grow with you.',
+  Blog: 'Write farming tips in English and Gujarati. Only published posts are visible to customers.'
 };
 export default function Admin() {
   const { menuCounts = {} } = useNotifications();

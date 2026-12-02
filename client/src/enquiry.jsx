@@ -11,6 +11,7 @@ import { QuantityControl, animateCartAdd } from './purchase.jsx';
 import { haptic } from './interactions.jsx';
 import './enquiry.css';
 import { payOnline } from './razorpay.js';
+import { AskPriceButton, discountPercent, hasPrice, packText } from './price.jsx';
 /** Message shown after an enquiry becomes an order. */
 export const orderedMessage = (method, paid, problem) => problem ? problem
   : method === 'online' ? (paid ? 'Payment received. Thank you! Your order is confirmed.' : 'Order placed. Payment not finished yet – pay it from Pending payments.')
@@ -38,13 +39,21 @@ const subscribe = listener => {
 export const stockLimit = stock => Number.isFinite(Number(stock)) && stock !== null && stock !== undefined ? Math.max(0, Math.min(MAX_QTY, Math.floor(Number(stock)))) : MAX_QTY;
 const clampQty = (qty, stock) => Math.max(1, Math.min(stockLimit(stock), Math.trunc(Number(qty) || 1)));
 
+// Price details kept with each cart line (only filled in when the shop shows that product's price online).
+const priceInfo = p => ({ price: p.priceVisible && p.price > 0 ? p.price : undefined, mrp: p.priceVisible ? p.mrp : undefined, priceVisible: Boolean(p.priceVisible && p.price > 0), packSize: p.packSize || '', unit: p.unit || '', unitGu: p.unitGu || '' });
 export const enquiryCart = {
   add: (p, qty = 1) => write(items.some(i => i.id === p._id)
-    ? items.map(i => i.id === p._id ? { ...i, stock: p.stock, qty: clampQty(i.qty + qty, p.stock) } : i)
-    : [...items, { id: p._id, name: p.name, nameGu: p.nameGu || '', category: p.category || '', categoryGu: p.categoryGu || '', image: p.images?.[0] || '', stock: p.stock, qty: clampQty(qty, p.stock) }]),
+    ? items.map(i => i.id === p._id ? { ...i, ...priceInfo(p), stock: p.stock, qty: clampQty(i.qty + qty, p.stock) } : i)
+    : [...items, { id: p._id, name: p.name, nameGu: p.nameGu || '', category: p.category || '', categoryGu: p.categoryGu || '', image: p.images?.[0] || '', ...priceInfo(p), stock: p.stock, qty: clampQty(qty, p.stock) }]),
   setQty: (id, qty) => write(items.map(i => i.id === id ? { ...i, qty: clampQty(qty, i.stock) } : i)),
   // After sending, the server reports current stock; shrink any line that is now above it.
   updateStock: stockById => write(items.map(i => stockById[i.id] === undefined ? i : { ...i, stock: stockById[i.id], qty: clampQty(i.qty, stockById[i.id]) })),
+  // Latest price, pack size and stock from the shop (prices can change after a product was added).
+  refresh: products => {
+    const byId = new Map(products.map(p => [p._id, p]));
+    const next = items.map(i => { const p = byId.get(i.id); return p ? { ...i, name: p.name, nameGu: p.nameGu || i.nameGu, ...priceInfo(p), stock: p.stock } : i; });
+    if (JSON.stringify(next) !== JSON.stringify(items)) write(next);
+  },
   remove: id => write(items.filter(i => i.id !== id)),
   clear: () => write([]),
 };
@@ -54,9 +63,11 @@ export function useEnquiryCart() {
 }
 
 /** Quantity + "Add to cart" for one product on its card or product page. */
-export function EnquiryAdd({ product, compact = false }) {
+export function EnquiryAdd({ product, compact = false, qty: sharedQty, setQty: setSharedQty }) {
   const { items: list } = useEnquiryCart();
-  const [qty, setQty] = useState(1), [added, setAdded] = useState(0);
+  // The product page shares the quantity with its "Price on request" WhatsApp button.
+  const [ownQty, setOwnQty] = useState(1), [added, setAdded] = useState(0);
+  const qty = sharedQty ?? ownQty, setQty = setSharedQty || setOwnQty;
   useEffect(() => {
     if (!added) return;
     const timer = setTimeout(() => setAdded(0), 2400);
@@ -236,17 +247,32 @@ export function EnquiryCartPage() {
       setError(errMsg(e));
     } finally { setSending(false); }
   };
+  const { language } = useLanguage();
+  // Refresh prices and stock for the products in the cart (one request).
+  const ids = list.map(i => i.id).join(',');
+  useEffect(() => {
+    if (!ids) return;
+    let alive = true;
+    api.get('/products', { params: { ids, limit: 100 } }).then(r => { if (alive) enquiryCart.refresh(r.data.items || []); }).catch(() => {});
+    return () => { alive = false; };
+  }, [ids]);
   if (sent) return <EnquirySent sent={sent} />;
   if (!list.length) return <div className="empty-state cart-empty"><Icon name="bag" size={40} /><h2>{tr('Your cart is empty')}</h2><p>{tr('Add the products you need, then send us the full list on WhatsApp. We will reply with prices and availability.')}</p><Link className="btn" to="/shop">{tr('Browse products')}<Icon name="arrow" size={18} /></Link></div>;
   const count = list.reduce((sum, i) => sum + i.qty, 0);
   const sendLabel = user ? (sending ? 'Sending…' : 'Send enquiry') : 'Sign in to send enquiry';
+  // The total is shown only when every product has a price online; otherwise the shop confirms it on WhatsApp.
+  const unpriced = list.filter(i => !hasPrice(i));
+  const total = list.reduce((sum, i) => sum + (hasPrice(i) ? i.price * i.qty : 0), 0);
+  const askAll = unpriced.length > 0 && <AskPriceButton lines={unpriced.map(i => ({ product: i, qty: i.qty }))} label={language === 'gu' ? (unpriced.length > 1 ? 'બધાના ભાવ WhatsApp પર પૂછો' : 'ભાવ પૂછો') : (unpriced.length > 1 ? 'Ask all prices on WhatsApp' : 'Price on request')} />;
   return <><div className="cart-page">
     <section className="cart-items"><div className="cart-title"><h1>{tr('Your cart')}</h1><p className="muted">{tr('Send this list on WhatsApp and we will reply with prices and availability.')}</p></div>
       {list.map(i => <article className="cart-line" key={i.id}>
-        <Link to={'/product/' + i.id} className="cart-thumb" tabIndex={-1} aria-hidden="true">{i.image ? <img src={i.image} alt="" loading="lazy" /> : <Icon name="leaf" size={28} />}</Link>
-        <div className="cart-line-info"><Link to={'/product/' + i.id} className="cart-item-name">{productText(i)}</Link>{i.category && <span className="muted">{productText(i, 'category')}</span>}</div>
+        <Link to={'/product/' + i.id} className="cart-thumb" tabIndex={-1} aria-hidden="true">{i.image ? <img src={i.image} alt="" width="72" height="72" loading="lazy" decoding="async" /> : <Icon name="leaf" size={28} />}</Link>
+        <div className="cart-line-info"><Link to={'/product/' + i.id} className="cart-item-name">{productText(i)}</Link>{(i.category || packText(i)) && <span className="muted">{[i.category && productText(i, 'category'), packText(i)].filter(Boolean).join(' · ')}</span>}
+          {hasPrice(i) ? <span className="cart-line-price">{rupees(i.price)} {tr('each')}{discountPercent(i) > 0 && <s>{rupees(i.mrp)}</s>}</span> : <AskPriceButton product={i} qty={i.qty} compact />}
+          {Number(i.stock) <= 0 && <span className="stock-badge is-out">{tr('Out of stock')}</span>}</div>
         <div className="enquiry-qty"><QuantityControl value={i.qty} max={Math.max(1, stockLimit(i.stock))} onChange={qty => setQty(i.id, qty)} name={productText(i)} />{i.stock !== undefined && <small className="muted">{tr('Available')}: {stockLimit(i.stock)}</small>}</div>
-        <span className="cart-line-total" aria-hidden="true" />
+        <span className="cart-line-total">{hasPrice(i) ? rupees(i.price * i.qty) : ''}</span>
         <button type="button" className="cart-remove" onClick={() => remove(i.id)} aria-label={`${tr('Remove')} ${productText(i)}`} title={tr('Remove')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg></button>
       </article>)}
       <div className="enquiry-cart-actions"><Link className="text-link cart-continue" to="/shop">← {tr('Continue shopping')}</Link><button type="button" className="link danger" onClick={() => { if (confirm(tr('Remove all products from your cart?'))) clear(); }}>{tr('Clear cart')}</button></div>
@@ -254,6 +280,9 @@ export function EnquiryCartPage() {
     <aside className="cart-summary" aria-label={tr('Send enquiry')}><h2>{tr('Send enquiry')}</h2>
       <p><span>{tr('Products')}</span><span>{list.length}</span></p>
       <p><span>{tr('Total quantity')}</span><span>{count}</span></p>
+      {unpriced.length === 0 ? <p className="cart-summary-total"><span>{tr('Total')}</span><b>{rupees(total)}</b></p>
+        : <p className="cart-total-pending"><Icon name="phone" size={16} /><span>{tr('Total to be confirmed on WhatsApp')}</span></p>}
+      {askAll}
       {user?.customerCode && <p><span>{tr('Customer ID')}</span><b>{user.customerCode}</b></p>}
       <label className="enquiry-field">{tr('Your name')}<input value={contact.name} maxLength={80} autoComplete="name" placeholder={user?.name || ''} onChange={event => change('name', event.target.value)} /></label>
       <label className="enquiry-field">{tr('Village / city (optional)')}<input value={contact.place} maxLength={80} onChange={event => change('place', event.target.value)} /></label>
@@ -263,6 +292,6 @@ export function EnquiryCartPage() {
       <small><Icon name="pin" size={14} />{tr('Your local Gondal shop')}</small>
     </aside>
   </div>
-  <div className="fx-buybar"><div className="fx-buybar-total"><small>{tr('Products')}</small><b>{list.length}</b></div><button type="button" className="btn fx-place" disabled={sending} onClick={send}>{tr(sendLabel)}<Icon name="arrow" size={18} /></button></div>
+  <div className="fx-buybar"><div className="fx-buybar-total">{unpriced.length === 0 ? <><small>{tr('Total')}</small><b>{rupees(total)}</b></> : <><small>{tr('Products')}: {list.length}</small><b className="fx-buybar-pending">{tr('Total on WhatsApp')}</b></>}</div><button type="button" className="btn fx-place" disabled={sending} onClick={send}>{tr(sendLabel)}<Icon name="arrow" size={18} /></button></div>
   </>;
 }

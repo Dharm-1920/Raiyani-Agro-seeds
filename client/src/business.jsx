@@ -6,16 +6,12 @@ import wixPages from './wix-content.json';
 import Icon from './icons';
 import { NotificationBell } from './notifications.jsx';
 import { ProfileMenu } from './profile.jsx';
+import { useCoverParallax } from './interactions.jsx';
+import './page-translations.js';
 import './business.css';
 
-export function ShopDetails() {
-  return <address className="shop-details">
-    <p><Icon name="pin" size={19} /><span>{tr(SHOP.address)}</span></p>
-    <a href={'tel:' + SHOP.phone.replace(/\s/g, '')}>{SHOP.phone}</a>
-    <a href={'mailto:' + SHOP.email}>{SHOP.email}</a>
-    <p>{tr(SHOP.hours)}</p>
-  </address>;
-}
+import { ShopDetails } from './business-basics.jsx';
+export { ShopDetails };
 
 const reasons = [
   ['home-5.webp', 'Quality Agro Products', 'At Raiyani Agro Seeds, quality is our top priority. We provide a wide range of agro products and agricultural equipment using sustainable practices to ensure the best results. From quality seeds to modern farming equipment, every product is carefully selected for peak performance.'],
@@ -103,10 +99,11 @@ export function BlogPost() {
 }
 export function Welcome() {
   useLanguage();
+  useCoverParallax(true);
   const { user } = useAuth();
   return <div className="cover-page">
     <section className="cover-scene" aria-labelledby="cover-title">
-      <img className="cover-landscape" src="/assets/farm-sunrise.webp" alt={tr('Green farm landscape')} loading="eager" />
+      <img className="cover-landscape" src="/assets/farm-sunrise.webp" alt={tr('Green farm landscape')} width="1200" height="800" loading="eager" fetchpriority="high" decoding="async" />
       <header className="cover-header"><Link to="/" aria-label={tr(SHOP.name)}><Brand /></Link><div><LanguageSelector /><NotificationBell /><ProfileMenu /><Link className="cover-enter" to={user ? '/home' : '/login'}>{tr(user ? 'Enter the shop' : 'Sign in')}<Icon name="arrow" size={17} /></Link></div></header>
       <div className="cover-copy"><span className="cover-eyebrow">{tr('FROM OUR FAMILY. FOR YOUR FIELDS.')}</span><h1 id="cover-title">{tr('Rooted in nature.')}<br /><em>{tr('Grown with care.')}</em></h1><p>{tr('Good seeds. Honest guidance. A little care for everything you grow.')}</p><div className="cover-actions"><Link className="btn" to="/home">{tr('Explore our shop')}<Icon name="arrow" size={19} /></Link><a href="#discover-ras">{tr('Discover RAS')}<span>↗</span></a></div><span className="cover-family-note"><Icon name="leaf" size={17} />{tr('A family business. A shared passion for growing.')}</span></div>
       <div className="cover-bottom"><span><Icon name="pin" size={15} />{tr(SHOP.city)}</span><span>{tr('SEEDS · SOIL · GROWTH')}</span><a href="#discover-ras">{tr('Our roots, our people')}<span aria-hidden="true">↓</span></a></div>

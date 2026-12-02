@@ -1,0 +1,28 @@
+/* Admin blog editor */
+@import './blog.css';
+.blog-editor fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+.blog-editor label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.blog-editor small{font-weight:400;color:#677264}
+.blog-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.blog-slug{display:flex;align-items:center;gap:4px}
+.blog-slug>span{color:#677264;font-weight:500}
+.blog-slug input{flex:1;min-width:0}
+.blog-cover-field{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.blog-cover-field>span:first-child{flex-basis:100%}
+.blog-cover-field img,.blog-cover-empty{width:160px;height:90px;border-radius:10px;object-fit:cover;background:#eef2e7;display:grid;place-items:center;color:#5d8a63}
+.blog-cover-upload{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer}
+.blog-cover-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.blog-editor-crops{border:0;padding:0;margin:0}
+.blog-editor-crops legend{font-weight:600;margin-bottom:8px}
+.blog-lang-tabs{display:flex;gap:6px;border-bottom:1px solid #e3e6d9}
+.blog-lang-tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;color:#677264;font-weight:700;cursor:pointer;border-radius:0}
+.blog-lang-tabs button.selected{color:#1e4d33;border-bottom-color:#1e4d33}
+.rich-editor{display:flex;flex-direction:column;gap:6px}
+.rich-editor-label{font-weight:600}
+.rich-editor-tools{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid #d6dccb;border-bottom:0;border-radius:12px 12px 0 0;background:#f6f7f1}
+.rich-editor-tools button{min-width:44px;min-height:40px;padding:0 10px;border:1px solid #dfe3d3;border-radius:8px;background:#fff;color:#1c2a21;font-weight:800;cursor:pointer}
+.rich-editor-area{min-height:260px;max-height:60vh;overflow-y:auto;padding:14px 16px;border:1px solid #d6dccb;border-radius:0 0 12px 12px;background:#fff;font-size:16px;outline:none}
+.rich-editor-area:focus{border-color:#1e4d33;box-shadow:0 0 0 3px #1e4d3326}
+.product-crop-choices{display:flex;flex-wrap:wrap;gap:8px}
+.product-crop-choices button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #d6dccb;background:#fff;color:#1c2a21;font-weight:600;cursor:pointer}
+.product-crop-choices button.selected{background:#1e4d33;border-color:#1e4d33;color:#fff}

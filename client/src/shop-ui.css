@@ -176,7 +176,7 @@ html[data-fx] a.secondary{padding:10px 17px;border-radius:30px;font-size:12px;fo
 @media(max-width:960px){.fx-checkout-grid{grid-template-columns:1fr}.fx-summary{position:static}.fx-upi-pay{grid-template-columns:1fr}.fx-qr{margin:0 auto}.fx-upi-details{align-items:stretch}.payment-qr a.fx-upi-app{max-width:none}}
 @media(max-width:760px){
   /* Bottom dock: the five places shoppers use most */
-  .fx-dock{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:#fffef8f0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #dfe3d3;box-shadow:0 14px 34px #173c2826}
+  .fx-dock{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:#fffef8;border:1px solid #dfe3d3;box-shadow:0 14px 34px #173c2826}
   .fx-dock-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:52px;padding:6px 2px;border-radius:16px;color:#5f6f58;font-size:11px;font-weight:600;text-decoration:none;transition:background-color .25s,color .25s}
   .fx-dock-item.active{background:var(--g);color:#fff8e8}
   .fx-dock-icon{position:relative;display:grid;place-items:center}
@@ -185,7 +185,7 @@ html[data-fx] a.secondary{padding:10px 17px;border-radius:30px;font-size:12px;fo
   html[data-dock] .floating-cart{display:none}
   html[data-dock] body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   /* Cart and checkout: total and the main button always in reach */
-  .fx-buybar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;padding:9px 9px 9px 18px;border-radius:22px;background:#fffef8f2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #dfe3d3;box-shadow:0 14px 34px #173c2830}
+  .fx-buybar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;padding:9px 9px 9px 18px;border-radius:22px;background:#fffef8;border:1px solid #dfe3d3;box-shadow:0 14px 34px #173c2830}
   .fx-buybar-total{display:flex;flex-direction:column;min-width:0}
   .fx-buybar-total small{font-size:11px;color:var(--m)}
   .fx-buybar-total b{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -22,3 +22,15 @@
 @media(max-width:1100px){.product-fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.admin-main .product-form-section{padding:16px 14px;border-radius:12px}.product-fields-grid{grid-template-columns:minmax(0,1fr);gap:20px}.product-form-section-head{margin-bottom:18px;gap:10px}.admin-main .product-form-section-head h4{font-size:14px}.admin-main .product-form-section-head p{font-size:11px}.admin-main .product-editor .editor-actions>button{flex:1}.admin-main .product-editor .editor-actions{display:flex;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.admin-main .product-fields input{transition:none!important}}
+
+/* Pack size and price, "Show price online" and crop choices */
+.product-price-visible{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:#f3f6ee;border:1px solid #dfe5d2;cursor:pointer}
+.product-price-visible input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#1e4d33}
+.product-price-visible span{display:flex;flex-direction:column;gap:3px}
+.product-price-visible small{color:#677264;font-weight:400}
+.product-crop-choices{display:flex;flex-wrap:wrap;gap:8px}
+.product-crop-choices button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #d6dccb;background:#fff;color:#1c2a21;font-weight:600;cursor:pointer}
+.product-crop-choices button.selected{background:#1e4d33;border-color:#1e4d33;color:#fff}
+.product-detail-field input[aria-invalid="true"]{border-color:#c0453a}
+.admin-price-online{color:#2f6a3d!important}
+.admin-price-hidden{color:#8a8f84!important}

@@ -1,0 +1,34 @@
+/* Farmer blog: card list, filters and article page. Large readable text for phones. */
+.blog-filters{display:flex;flex-direction:column;gap:10px;margin:8px 0 22px}
+.blog-filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.blog-filter-row::-webkit-scrollbar{display:none}
+.blog-filter-row button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #d6dccb;background:#fff;color:#1c2a21;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.blog-filter-row button.selected{background:#1e4d33;border-color:#1e4d33;color:#fff}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+.blog-card{border-radius:18px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,#e5e7de)}
+.blog-card>a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
+.blog-card img,.blog-card-art{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef2e7}
+.blog-card-art{display:grid;place-items:center;color:#5d8a63}
+.blog-card>a>div{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;flex:1}
+.blog-card h2{margin:0;font-size:19px;line-height:1.3}
+.blog-card p{margin:0;color:#56604f;font-size:15px;line-height:1.55}
+.blog-card .text-link{margin-top:auto}
+.blog-card-crops{display:flex;flex-wrap:wrap;gap:6px}
+.blog-article{max-width:760px;margin:0 auto;padding:0 2px}
+.blog-article header h1{font-size:clamp(26px,6vw,40px);line-height:1.2;margin:8px 0 12px}
+.blog-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin:10px 0 18px;background:#eef2e7}
+.blog-note{padding:10px 14px;border-radius:12px;background:#fdf6e7;color:#7a5410;font-weight:600}
+.blog-content{font-size:17px;line-height:1.75;color:#24332a}
+.blog-content h2{font-size:22px;margin:26px 0 8px;line-height:1.3}
+.blog-content h3{font-size:19px;margin:20px 0 6px}
+.blog-content p{margin:0 0 14px}
+.blog-content ul,.blog-content ol{margin:0 0 16px;padding-left:22px}
+.blog-content li{margin-bottom:6px}
+.blog-content blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid #e3a336;background:#fbf6ea;border-radius:0 12px 12px 0}
+.blog-content a{color:#1d6b3a;font-weight:600}
+.blog-advice{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:28px 0 10px;padding:18px;border-radius:18px;background:#eef6ee;border:1px solid #cfe3d2}
+.blog-whatsapp{display:inline-flex;align-items:center;gap:10px;min-height:52px;font-size:17px}
+.blog-whatsapp span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.blog-whatsapp small{font-size:12px;font-weight:500;opacity:.85}
+.blog-share{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none}
+@media (max-width:520px){.blog-advice{flex-direction:column;align-items:stretch}.blog-whatsapp,.blog-share{justify-content:center}}

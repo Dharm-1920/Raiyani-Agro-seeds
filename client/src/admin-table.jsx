@@ -11,12 +11,25 @@ export default function AdminTable({ children, label, className = '', mobileCard
   const scroller = useRef(null), table = useRef(null);
   const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
-    const check = () => setScrollable(scroller.current.scrollWidth > scroller.current.clientWidth + 1);
+    // Showing or hiding the hint changes the page height, which can add or remove the page scrollbar and so
+    // change the table width again. Without some slack this flipped back and forth and froze slow phones.
+    // So: switch on above 1px of overflow, switch off only when there is 24px of spare room, at most once a frame.
+    let frame = 0;
+    const check = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = scroller.current;
+        if (!box) return;
+        const overflow = box.scrollWidth - box.clientWidth;
+        setScrollable(current => current ? overflow > -24 : overflow > 1);
+      });
+    };
     check();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
     observer?.observe(scroller.current); observer?.observe(table.current);
     window.addEventListener('resize', check);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', check); };
+    return () => { observer?.disconnect(); window.removeEventListener('resize', check); cancelAnimationFrame(frame); };
   }, []);
   const sections = Children.toArray(children).filter(isValidElement);
   const head = sections.find(section => isValidElement(section) && section.type === 'thead');

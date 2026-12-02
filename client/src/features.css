@@ -1,0 +1,78 @@
+/* Shop filters, prices, stock badges, loading placeholders and the "server waking up" message.
+   Colours follow the shop's deep-green theme; the dark theme is generated automatically (dark-theme-plugin.js). */
+
+/* ---------- Server waking up ---------- */
+.wake-banner{position:fixed;left:50%;top:12px;z-index:200;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(92vw,460px);padding:12px 16px;border-radius:14px;background:#1e4d33;color:#fffef6;box-shadow:0 12px 30px #14281c40;font-size:14px;line-height:1.35}
+.wake-banner b{display:block;font-weight:700}
+.wake-banner small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.wake-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#e3a336;animation:wake-pulse 1.2s ease-in-out infinite}
+@keyframes wake-pulse{50%{opacity:.35}}
+
+/* ---------- Loading placeholders (opacity pulse: cheap for slow phones, no repainting gradients) ---------- */
+.sk{display:block;border-radius:10px;background:#e8ebe0;animation:sk-pulse 1.4s ease-in-out infinite}
+.skeleton{animation:sk-pulse 1.4s ease-in-out infinite!important;background:#e8ebe0!important}
+@keyframes sk-pulse{50%{opacity:.55}}
+.sk-card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e5e7de)}
+.sk-img{aspect-ratio:1/1;width:100%;border-radius:12px}
+.sk-line{height:14px;width:85%}
+.sk-line.short{width:55%}
+.sk-btn{height:44px;width:100%;border-radius:12px;margin-top:4px}
+.sk-page{display:flex;flex-direction:column;gap:14px;max-width:1100px;margin:28px auto;padding:0 16px}
+.sk-title{height:34px;width:60%;max-width:420px}
+.sk-block-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:10px}
+.sk-block{height:220px;border-radius:16px}
+.sk-list{display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.sk-row{height:52px;border-radius:12px}
+
+/* ---------- Stock badges ---------- */
+.stock-badge{display:inline-flex;align-items:center;gap:6px;width:max-content;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef6ee;color:#2f6a3d;border:1px solid #cfe3d2}
+.stock-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#3f8a52}
+.stock-badge.is-low{background:#fdf3e1;color:#8a5d10;border-color:#f0d9a8}
+.stock-badge.is-low::before{background:#d08a1c}
+.stock-badge.is-out{background:#fbecea;color:#9b3227;border-color:#efc9c3}
+.stock-badge.is-out::before{background:#c0453a}
+.fx-stock.stock-badge{font-size:10px;padding:4px 9px}
+.fx-stock.out{color:#9b3227;background:#fff6f4;border-color:#efc9c3}
+.fx-stock.out::before{background:#c0453a}
+
+/* ---------- Prices and "Price on request" ---------- */
+.price-tag{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 10px}
+.price-now{font-size:22px;font-weight:800;color:#1e4d33;letter-spacing:-.02em}
+.price-tag.compact .price-now{font-size:18px}
+.price-mrp{color:#7a8276;font-size:13px}
+.price-off{font-size:12px;font-weight:800;color:#a2361f;background:#fdece6;border-radius:6px;padding:2px 6px}
+.price-pack{flex-basis:100%;color:#677264;font-size:12px}
+.ask-price{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;margin:6px 0 10px;border-radius:12px;border:1px solid #bfdcc6;background:#eef8f0;color:#1d6b3a;font-weight:700;font-size:14px;text-decoration:none;line-height:1.2}
+.ask-price:hover{background:#dff2e4;border-color:#8fc59f}
+.ask-price.compact{width:100%;font-size:13px;padding:8px 12px}
+.card .ask-price.compact{margin:2px 0 10px}
+.product-price-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:8px 0 6px}
+.product-price-row .ask-price,.product-price-row .price-tag{margin:0}
+.product-crops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#677264;font-size:13px}
+.crop-pill{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;border-radius:20px;background:#f1f4ea;border:1px solid #dfe5d2;color:#2f5a3c;font-size:12.5px;font-weight:600;text-decoration:none}
+a.crop-pill:hover{background:#e6eddc}
+
+/* ---------- Cart prices ---------- */
+.cart-line-price{display:block;font-size:13px;color:#2f4a36;font-weight:600;margin-top:2px}
+.cart-line-price s{margin-left:6px;color:#8a9186;font-weight:400}
+.cart-line-info .ask-price.compact{width:auto;margin:6px 0 0;min-height:40px}
+.cart-total-pending{display:flex!important;gap:8px;align-items:flex-start;justify-content:flex-start!important;padding:10px 12px;border-radius:12px;background:#fdf6e7;color:#7a5410;font-weight:600;font-size:14px}
+.cart-summary .ask-price{width:100%}
+.fx-buybar-pending{font-size:14px!important}
+
+/* ---------- Shop: search, product count and sort ---------- */
+.shop-search{position:relative}
+.shop-search-clear{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:#677264;cursor:pointer}
+.shop-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px}
+.shop-toolbar .shop-count{margin:0;font-size:13px}
+.shop-sort{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 0 auto;font-size:13px;color:#677264}
+.shop-sort select{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid #d6dccb;background:#fff;color:#1c2a21;font-size:13px;font-weight:600}
+.grid.is-refreshing{opacity:.6;transition:opacity .2s}
+/* ---------- Photos have width/height set (no page jumping); keep their CSS shape ---------- */
+.card img,.detail>img,.blog-card img,.blog-cover{height:auto}
+
+/* ---------- Reduced motion: no animations or smooth scrolling ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .sk,.skeleton,.wake-dot{animation:none!important}
+}

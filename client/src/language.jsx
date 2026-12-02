@@ -1,24 +1,23 @@
 import { useSyncExternalStore } from 'react';
 import gu from './gu.json';
-import businessGu from './business-gu.json';
-import wixGu from './wix-gu.json';
-import coverGu from './cover-gu.json';
 import productUiGu from './product-ui-gu.json';
 import notificationsGu from './notifications-gu.json';
 import profileGu from './profile-gu.json';
 import authGu from './auth-gu.json';
 import purchaseGu from './purchase-gu.json';
-import counterBillsGu from './counter-bills-gu.json';
-import bookkeepingGu from './bookkeeping-gu.json';
-import accountBookGu from './account-book-gu.json';
-import counterPosGu from './counter-pos-gu.json';
-import adminUxGu from './admin-ux-gu.json';
 import addressGu from './address-gu.json';
 import shopUiGu from './shop-ui-gu.json';
-import dailyRegisterGu from './daily-register-gu.json';
+// Words for the new shop filters, prices, blog and loading messages (and a few shared words from admin lists).
+import featuresGu from './features-gu.json';
 import { animatePage } from './motion';
 import { ThemeSelector } from './theme-mode.jsx';
 const key='raiyani-language';
+// Admin-only word lists are loaded with the admin screens (admin-translations.js), not on customer pages.
+const adminWords={adminUx:null,counterPos:null,accountBook:null,bookkeeping:null,counterBills:null,dailyRegister:null};
+export function registerAdminTranslations(lists){Object.assign(adminWords,lists);}
+// Likewise the long About/Story/Team/cover texts load with those pages (page-translations.js).
+const pageWords={cover:null,wix:null,business:null};
+export function registerPageTranslations(lists){Object.assign(pageWords,lists);}
 const productTranslations = new Map();
 export function registerProductTranslations(data) {
   if (!data || typeof data !== 'object') return;
@@ -54,7 +53,7 @@ export function useLanguage(){return {language:useSyncExternalStore(subscribe,sn
 export function tr(text){
   if(typeof text!=='string')return text;
   if(language!=='gu')return ({'Remove product confirmation':'Remove \"{name}\" from your catalogue and shop? Existing order history will be kept.','Change role confirmation':"Change {name}'s role to {role}?",'Delete account confirmation':"Delete {name}'s account?"})[text] || text;
-  const clean=text.trim(),translated=productTranslations.get(text) || productTranslations.get(clean) || shopUiGu[clean] || addressGu[clean] || adminUxGu[clean] || counterPosGu[clean] || accountBookGu[clean] || bookkeepingGu[clean] || counterBillsGu[clean] || purchaseGu[clean] || authGu[clean] || profileGu[clean] || notificationsGu[clean] || productUiGu[clean] || coverGu[clean] || wixGu[clean] || businessGu[clean] || gu[clean] || dailyRegisterGu[clean];
+  const clean=text.trim(),translated=productTranslations.get(text) || productTranslations.get(clean) || shopUiGu[clean] || addressGu[clean] || adminWords.adminUx?.[clean] || adminWords.counterPos?.[clean] || adminWords.accountBook?.[clean] || adminWords.bookkeeping?.[clean] || adminWords.counterBills?.[clean] || purchaseGu[clean] || authGu[clean] || profileGu[clean] || notificationsGu[clean] || productUiGu[clean] || pageWords.cover?.[clean] || pageWords.wix?.[clean] || pageWords.business?.[clean] || gu[clean] || adminWords.dailyRegister?.[clean] || featuresGu[clean];
   if(translated)return text.slice(0,text.indexOf(clean))+translated+text.slice(text.indexOf(clean)+clean.length);
   if(clean.startsWith('Status for order '))return 'ઓર્ડરની સ્થિતિ '+clean.slice(17);
   for(const prefix of ['Cancel this order and restore its stock?','Cancel this order?','Complete cancellation and stock restoration?'])if(clean.startsWith(prefix+' '))return tr(prefix)+' '+tr(clean.slice(prefix.length+1));

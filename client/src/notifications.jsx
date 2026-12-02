@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './context';
 import api from './api';
@@ -23,17 +23,20 @@ export function NotificationProvider({ children }) {
     try {
       const { data } = await api.get('/notifications', { params: { page } });
       if (owner.current !== id || sequence.current !== request) return;
-      currentPage.current = page; setState({ ...data, owner: id }); setError('');
+      currentPage.current = page; setState(current => { const next = { ...data, owner: id }; return JSON.stringify(current) === JSON.stringify(next) ? current : next; }); setError('');
     } catch {
       if (owner.current === id && sequence.current === request) setError('Notifications could not be loaded. Please retry.');
     } finally { if (owner.current === id && sequence.current === request) setLoading(false); }
   };
   useEffect(() => {
-    sequence.current++; currentPage.current = 1; setState({ ...empty, owner: account }); setError(''); setLoading(false);
+    sequence.current++; currentPage.current = 1; setState(current => current.owner === account && account ? current : { ...empty, owner: account }); setError(''); setLoading(false);
     if (!account) return;
     refresh(1);
-    const visibleRefresh = () => { if (document.visibilityState === 'visible') refresh(); };
-    const timer = setInterval(visibleRefresh, 15000);
+    // Every 60 seconds while the page is visible (was 15s), and when returning to the tab. "focus" and
+    // "visibilitychange" often fire together, so a refresh within 10 seconds of the last one is skipped.
+    let last = Date.now();
+    const visibleRefresh = () => { if (document.visibilityState === 'visible' && Date.now() - last > 10000) { last = Date.now(); refresh(); } };
+    const timer = setInterval(visibleRefresh, 60000);
     window.addEventListener('focus', visibleRefresh);
     document.addEventListener('visibilitychange', visibleRefresh);
     return () => { sequence.current++; clearInterval(timer); window.removeEventListener('focus', visibleRefresh); document.removeEventListener('visibilitychange', visibleRefresh); };
@@ -45,7 +48,10 @@ export function NotificationProvider({ children }) {
     if (owner.current !== id) throw Error('Your account changed. Please try again.');
     await refresh();
   };
-  return <Context.Provider value={{ ...(state.owner === account ? state : empty), loading, error, refresh, write }}>{children}</Context.Provider>;
+  // A refresh that returns the same data keeps the same value, so the admin screens do not redraw for nothing.
+  const view = state.owner === account ? state : empty;
+  const value = useMemo(() => ({ ...view, loading, error, refresh, write }), [view, loading, error]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 function BellIcon() {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>;

@@ -40,6 +40,11 @@ const Product = mongoose.model('Product', new Schema({
   price: { type: Number, default: 0, min: 0 },
   mrp: { type: Number, min: 0 },
   unit: { type: String, default: 'pack' },
+  // Optional shop details. Older products without them keep working: no price is shown ("Price on request").
+  packSize: { type: String, default: '', trim: true, maxlength: 40 }, // e.g. "5 kg", "250 ml"
+  priceVisible: { type: Boolean, default: false }, // show the price online only when the shop says so
+  brand: { type: String, default: '', trim: true, maxlength: 80 }, // company, e.g. "Syngenta"
+  crops: { type: [String], default: undefined }, // crop keys from services/catalog-meta.js, e.g. ["jeera"]
   stock: { type: Number, default: 0, min: 0 },
   images: [String],
   isActive: { type: Boolean, default: true },
@@ -247,4 +252,22 @@ const restockDeliverySchema = new Schema({
 restockDeliverySchema.index({ status: 1, nextAttemptAt: 1 });
 const RestockDelivery = mongoose.model('RestockDelivery', restockDeliverySchema);
 [InvoiceDelivery, PaymentReminder, RestockDelivery].forEach(model => model.schema.add({ deliveryStatus: String, deliveryTimestamp: Number, deliveryRank: Number }));
-module.exports = { Counter, nextNumber, nextCustomerId, Enquiry, User, Product, Order, CounterBill, CounterCustomer, Expense, Purchase, SupplierPayment, DayClose, JournalEntry, PaymentReminder, Message, Notification, DeviceToken, StockSubscription, ProductImage, AuthToken, InvoiceDelivery, WhatsAppPreference, RestockDelivery };
+// Farmer blog: every post has English and Gujarati text. Only "published" posts are visible to customers.
+const blogPostSchema = new Schema({
+  slug: { type: String, required: true, unique: true, trim: true, lowercase: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, maxlength: 120 },
+  title: { type: String, required: true, trim: true, maxlength: 160 },
+  titleGu: { type: String, default: '', trim: true, maxlength: 160 },
+  excerpt: { type: String, default: '', trim: true, maxlength: 300 }, // also the meta description
+  excerptGu: { type: String, default: '', trim: true, maxlength: 300 },
+  content: { type: String, default: '' }, // sanitised HTML from the admin editor
+  contentGu: { type: String, default: '' },
+  coverImage: { type: String, default: '' },
+  category: { type: String, enum: ['seeds', 'fertilizer', 'pest-control', 'crop-guide', 'seasonal-tips'], default: 'crop-guide' },
+  crops: { type: [String], default: [] },
+  status: { type: String, enum: ['draft', 'published'], default: 'draft', index: true },
+  publishedAt: Date,
+  author: { type: Schema.Types.ObjectId, ref: 'User' },
+}, { timestamps: true });
+blogPostSchema.index({ status: 1, publishedAt: -1 });
+const BlogPost = mongoose.model('BlogPost', blogPostSchema);
+module.exports = { BlogPost, Counter, nextNumber, nextCustomerId, Enquiry, User, Product, Order, CounterBill, CounterCustomer, Expense, Purchase, SupplierPayment, DayClose, JournalEntry, PaymentReminder, Message, Notification, DeviceToken, StockSubscription, ProductImage, AuthToken, InvoiceDelivery, WhatsAppPreference, RestockDelivery };
