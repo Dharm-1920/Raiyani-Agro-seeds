@@ -16,6 +16,8 @@ import './pending-payments.css';
 const rupees = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const shortId = id => '#' + String(id).slice(-8).toUpperCase();
 const open = order => ['placed', 'confirmed', 'shipped'].includes(order.orderStatus);
+// Same rule as My orders: customers can cancel until the order ships.
+const canCancel = order => ['placed', 'confirmed'].includes(order.orderStatus);
 
 /** Splits orders and enquiries into the groups shown on the page. Also used for the badge on My orders. */
 export function pendingPayments(orders = [], enquiries = []) {
@@ -51,7 +53,7 @@ const Items = ({ items }) => <ul className="pending-items">{items.map((item, k) 
 
 export default function PendingPaymentsPage() {
   const [data, setData] = useState(null), [error, setError] = useState(''), [message, setMessage] = useState('');
-  const [qrOrder, setQrOrder] = useState(null), [paying, setPaying] = useState('');
+  const [qrOrder, setQrOrder] = useState(null), [paying, setPaying] = useState(''), [cancelling, setCancelling] = useState('');
   const load = () => loadPending().then(setData).catch(e => setError(errMsg(e)));
   useEffect(() => { load(); }, []);
   if (error) return <div className="box wide"><p className="err" role="alert">{tr(error)}</p></div>;
@@ -63,6 +65,17 @@ export default function PendingPaymentsPage() {
     catch (e) { setMessage(errMsg(e)); }
     finally { setPaying(''); load(); }
   };
+  const cancelOrder = async order => {
+    if (!confirm(tr('Cancel this order?'))) return;
+    setError(''); setMessage(''); setCancelling(order._id);
+    try {
+      await api.put(`/orders/${order._id}/cancel`);
+      if (qrOrder === order._id) setQrOrder(null);
+      setMessage('Order cancelled.');
+    } catch (e) { setMessage(errMsg(e)); }
+    finally { setCancelling(''); load(); }
+  };
+  const CancelButton = ({ order }) => canCancel(order) && <button type="button" className="cancel-button" disabled={Boolean(cancelling) || paying === order._id} onClick={() => cancelOrder(order)}>{tr(cancelling === order._id ? 'Please wait…' : 'Cancel order')}</button>;
   return <div className="box wide pending-page">
     <div className="orders-heading"><div><span className="eyebrow">{tr('YOUR ACCOUNT')}</span><h1>{tr('Pending payments')}</h1></div>
       <button className="secondary" onClick={() => { setError(''); load(); }}><Icon name="refresh" size={16} />{tr('Refresh')}</button></div>
@@ -85,9 +98,12 @@ export default function PendingPaymentsPage() {
         {data.upiToPay.map(o => <article className="pending-card needs-action" key={o._id}>
           <header><b>{tr('Order')} {shortId(o._id)}</b><span className="pending-amount">{rupees(o.totalAmount)}</span></header>
           <Items items={o.items} />
-          {o.paymentMethod === 'online'
-            ? <button type="button" className="btn" disabled={paying === o._id} onClick={() => payOrderOnline(o)}><Icon name="cash" size={18} />{tr(paying === o._id ? 'Opening payment…' : 'Pay online')}</button>
-            : <button type="button" className="btn" onClick={() => setQrOrder(o._id)}><Icon name="qr" size={18} />{tr('Pay with UPI')}</button>}
+          <div className="pending-actions">
+            {o.paymentMethod === 'online'
+              ? <button type="button" className="btn" disabled={paying === o._id || cancelling === o._id} onClick={() => payOrderOnline(o)}><Icon name="cash" size={18} />{tr(paying === o._id ? 'Opening payment…' : 'Pay online')}</button>
+              : <button type="button" className="btn" disabled={cancelling === o._id} onClick={() => setQrOrder(o._id)}><Icon name="qr" size={18} />{tr('Pay with UPI')}</button>}
+            <CancelButton order={o} />
+          </div>
         </article>)}
       </section>}
 
@@ -104,6 +120,7 @@ export default function PendingPaymentsPage() {
           <header><b>{tr('Order')} {shortId(o._id)}</b><span className="pending-amount">{rupees(o.totalAmount)}</span></header>
           <Items items={o.items} />
           <p className="muted">{tr('Keep this amount ready when your order arrives.')} · {tr(o.orderStatus)}</p>
+          {canCancel(o) && <div className="pending-actions"><CancelButton order={o} /></div>}
         </article>)}
       </section>}
     </>}
